@@ -28,7 +28,7 @@ const tabs = [
           {t.items.map((s) => (
             <li data-reveal-on-scroll>
               <Plate as="article" class="work__plate">
-                {s.data.cover && <div class="work__media"><img class="work__cover" src={s.data.cover} alt="" width="800" height="450" loading="lazy" /></div>}
+                {s.data.cover && <div class="work__media"><img class:list={['work__cover', { 'work__cover--tint': isBranding(s) }]} src={s.data.cover} alt="" width="800" height="450" loading="lazy" /></div>}
                 <p class="label work__meta">{DISCIPLINE_LABEL[s.data.discipline]}</p>
                 <h3><a href={`/work/${s.id}/`}>{s.data.title}</a></h3>
                 <p class="work__outcome">{s.data.outcome}</p>
@@ -78,6 +78,13 @@ const tabs = [
   .work :global(.work__plate:hover), .work :global(.work__plate:focus-within) { outline-color: var(--cobalt); }
   .work__media { overflow: hidden; margin-bottom: var(--space-m); }
   .work__cover { width: 100%; height: auto; } /* no multiply: the plate is pure white, so it changed nothing and cost a blend on every scroll frame (round 10) */
+  /* branding covers sit in grey so the page keeps its own palette; the brand's real colours come up on hover (Ed, round 14).
+     Touch screens can't hover, so they always show the real colours. */
+  @media (hover: hover) {
+    .work__cover--tint { filter: grayscale(1); transition: filter var(--dur-med) var(--ease-standard); }
+    .work :global(.work__plate:hover) .work__cover--tint, .work :global(.work__plate:focus-within) .work__cover--tint { filter: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .work__cover--tint { transition: none; } }
   .work__meta { margin-bottom: 0; color: var(--text-secondary); }
   .work h3 { font-size: var(--fluid-display-md); margin: var(--space-xs) 0 var(--space-s); }
   .work h3 a { color: var(--cobalt); text-decoration: none; }

@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+await p.goto('http://localhost:3000/'); await p.click('#work-tab-branding'); await p.waitForTimeout(900);
+const plate = p.locator('#work-panel-branding .work__plate').first(); await plate.scrollIntoViewIfNeeded(); await p.mouse.move(5, 5); await p.waitForTimeout(500);
+await p.locator('#work-panel-branding').screenshot({ path: 'art/round14/tab-grey.png' });
+await plate.hover(); await p.waitForTimeout(600);
+await p.locator('#work-panel-branding').screenshot({ path: 'art/round14/tab-hover.png' });
+await p.goto('http://localhost:3000/work/mak-psychology/');
+const g = p.locator('text=Business cards').first(); await g.scrollIntoViewIfNeeded(); await p.waitForTimeout(800);
+await p.screenshot({ path: 'art/round14/page-gallery.png', fullPage: false });
+await b.close(); process.exit(0);
