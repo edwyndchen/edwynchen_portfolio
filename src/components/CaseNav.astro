@@ -2,9 +2,11 @@
 interface Item { id: string; data: { title: string } }
 interface Props { prev: Item; next: Item }
 const { prev, next } = Astro.props;
+// with only two studies in a tab, previous and next are the same one: show it once, as Next
+const both = prev.id !== next.id;
 ---
-<nav class="casenav wrap" aria-label="More case studies">
-  <a href={`/work/${prev.id}/`} rel="prev"><span class="label">Previous</span><span>{prev.data.title}</span></a>
+<nav class="casenav wrap" aria-label="More work">
+  {both && <a href={`/work/${prev.id}/`} rel="prev"><span class="label">Previous</span><span>{prev.data.title}</span></a>}
   <a href={`/work/${next.id}/`} rel="next"><span class="label">Next</span><span>{next.data.title}</span></a>
 </nav>
 
@@ -16,5 +18,5 @@ const { prev, next } = Astro.props;
   .casenav .label { color: var(--text-secondary); }
   .casenav a[rel='prev'] .label::before { content: '\2190\00a0'; }
   .casenav a[rel='next'] .label::after { content: '\00a0\2192'; }
-  .casenav a[rel='next'] { text-align: right; }
+  .casenav a[rel='next'] { text-align: right; margin-left: auto; }
 </style>

@@ -7,15 +7,22 @@ test('home has one h1 and the three sections', async ({ page }) => {
   for (const id of ['work', 'about', 'contact']) await expect(page.locator(`section#${id}`)).toBeAttached();
 });
 
-test('work section links to all four case studies in order', async ({ page }) => {
+test('work section: two tabs, product work then branding, each in order (round 13)', async ({ page }) => {
   await page.goto('/');
-  const hrefs = await page.locator('#work a[href^="/work/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs).toEqual([
-    '/work/form-guide-redesign/',
-    '/work/punters-design-system/',
-    '/work/eonx-design-system/',
-    '/work/pay-by-account/',
-  ]);
+  const panel = (name: string) => page.getByRole('tabpanel', { name, includeHidden: true });
+  const hrefs = (name: string) => panel(name).locator('a[href^="/work/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(await hrefs('Product design')).toEqual(['/work/form-guide-redesign/', '/work/punters-design-system/']);
+  expect(await hrefs('Branding')).toEqual(['/work/mak-psychology/', '/work/red-panda-rhythm/']);
+  // unpublished case studies are off the home page
+  await expect(page.locator('#work a[href="/work/eonx-design-system/"], #work a[href="/work/pay-by-account/"]')).toHaveCount(0);
+  // choosing the Branding tab brings its panel into view and takes the other out of reach
+  const branding = page.getByRole('tab', { name: 'Branding' });
+  await branding.click();
+  await expect(branding).toHaveAttribute('aria-selected', 'true');
+  await expect(panel('Product design')).toHaveJSProperty('inert', true);
+  await expect(panel('Branding')).toHaveJSProperty('inert', false);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('tab', { name: 'Product design' })).toBeFocused();
 });
 
 test('contact has a mailto link', async ({ page }) => {

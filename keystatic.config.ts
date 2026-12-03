@@ -52,8 +52,14 @@ export default config({
           options: [
             { label: 'Product design', value: 'product-design' },
             { label: 'Design system', value: 'design-system' },
+            { label: 'Branding (second tab on the home page)', value: 'branding' },
           ],
           defaultValue: 'product-design',
+        }),
+        draft: fields.checkbox({
+          label: 'Unpublished',
+          description: 'Tick to take this case study off the live site. It still shows when you run the site locally.',
+          defaultValue: false,
         }),
         order: fields.integer({ label: 'Order on home page', defaultValue: 1 }),
         outcome: fields.text({ label: 'Outcome (one line, numbers first)', validation: { length: { min: 1 } } }),

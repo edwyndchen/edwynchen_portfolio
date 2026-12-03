@@ -9,7 +9,7 @@ for (const slug of SLUGS) {
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.getByRole('heading', { name: 'At a glance' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'More case studies' }).getByRole('link', { name: /Next/ })).toHaveAttribute('href', /\/work\/.+\//);
+    await expect(page.getByRole('navigation', { name: 'More work' }).getByRole('link', { name: /Next/ })).toHaveAttribute('href', /\/work\/.+\//);
   });
 
   test(`case study ${slug}: no Results panel in the band (the numbers live in the overview and the Results section)`, async ({ page }) => {

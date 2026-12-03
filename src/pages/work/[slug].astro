@@ -7,13 +7,17 @@ import AtAGlance from '../../components/AtAGlance.astro';
 import CaseNav from '../../components/CaseNav.astro';
 import Gallery from '../../components/Gallery.astro';
 import Contact from '../../components/Contact.astro';
-import { neighbours, sortCaseStudies } from '../../lib/case-studies';
+import { neighbours, publishedCaseStudies, isBranding, DISCIPLINE_LABEL } from '../../lib/case-studies';
 import { site } from '../../data/site';
 import '../../styles/prose.css';
 
 export async function getStaticPaths() {
-  const sorted = sortCaseStudies(await getCollection('caseStudies'));
-  return sorted.map((entry) => ({ params: { slug: entry.id }, props: { entry, ...neighbours(sorted, entry.id) } }));
+  const sorted = publishedCaseStudies(await getCollection('caseStudies'), import.meta.env.DEV);
+  // previous and next stay within the same tab of the Work section (product work, or branding)
+  return sorted.map((entry) => {
+    const group = sorted.filter((e) => isBranding(e) === isBranding(entry));
+    return { params: { slug: entry.id }, props: { entry, ...neighbours(group, entry.id) } };
+  });
 }
 
 const { entry, prev, next } = Astro.props;
@@ -23,7 +27,7 @@ const d = entry.data;
 const heroSrc = d.hero || d.cover;
 const heroAlt = d.hero ? d.heroAlt : d.coverAlt;
 // tags: what kind of work, then where it ran
-const tags = [d.discipline === 'design-system' ? 'Design system' : 'Product design', ...d.platforms.split(',').map((t) => t.trim()).filter(Boolean)];
+const tags = [DISCIPLINE_LABEL[d.discipline], ...d.platforms.split(',').map((t) => t.trim()).filter(Boolean)];
 // the finished work: a showreel (video or GIF) when there is one, else the gallery of stills, else one placeholder
 const reel = d.showreel ?? '';
 const reelIsVideo = /\.(mp4|webm|mov)$/i.test(reel);

@@ -8,7 +8,10 @@ const caseStudies = defineCollection({
     .object({
       title: z.string().min(1),
       dek: z.string().min(1),
-      discipline: z.enum(['product-design', 'design-system']),
+      // unpublished case studies stay in Keystatic and build in dev only (Ed, round 13)
+      draft: z.boolean().default(false),
+      // branding pieces sit in the Work section's second tab (Ed, round 13)
+      discipline: z.enum(['product-design', 'design-system', 'branding']),
       order: z.number().int(),
       outcome: z.string().min(1),
       overview: z.string().default(''),

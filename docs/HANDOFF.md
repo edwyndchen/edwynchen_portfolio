@@ -243,6 +243,14 @@ latency, plus GPU load that hurts weaker devices. Fixes:
 - Workshop header flush under the nav. Every lattice flower is five-petal now: the four-petal ones in the small squares replaced by the painting's own five-petal flower (`art/round12/lattice-petals.mjs`, from `art/round12/lattice-octagon-before.webp`; petal-shaped mask, the horizontal bar kept behind). The frosted patch feathers out on every side (a radial mask on `.ws-head__inner::before`); on phones it stays inside the window, clear of the bottom rail.
 - Acknowledgement flags: stacked beside the words on wide screens, side by side on phones (where the words drop underneath).
 
+## Round 13 (2026-12-03)
+
+- Work section split into two tabs, "Product design" and "Branding" (`src/components/WorkPlates.astro`). The panels sit in a horizontal snap scroller, so phones swipe between them; the script keeps the tab, `inert` and the track height in step. Previous/next on a case study page stays within its tab, and shows one link when the tab has two (`CaseNav.astro`).
+- Product design tab: Form Guide and Punters design system only. EonX and Pay by Account are unpublished (new `draft` field on case studies, "Unpublished" in Keystatic): still in Keystatic and in dev, off the live site.
+- Branding tab: new `branding` discipline. Mak Psychology (pages of Ed's brand guide PDF, `~/Downloads/Mak%20Psychology%20UsageGuide-compressed.pdf`, rendered with pymupdf; page 23 has Ed's phone number and is never used; cover from `art/round13/mak-cover.mjs`) and Red Panda Rhythm (logo files from the channel's Resources/logo, `art/round13/build-brand.mjs`). Both carry "Draft:" lines where only Ed knows the why.
+- Workshop is now AI work only: new dek, and two draft entries, Red Panda Rhythm (the AI process: niche scrape, mascot rounds, scenes and music) and Little Whisper (the local dictation app, from `UI UX Design/local-dictation/docs`).
+- Proven results: "Prototyping productivity up 500%" comes from EonX, which is now unpublished. Ed to decide whether to keep it.
+
 ## Next steps
 
 Everything through round 12 is committed and pushed to GitHub (`main`) and live on Vercel: https://edwynchen-portfolio.vercel.app.
