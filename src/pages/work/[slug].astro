@@ -32,6 +32,8 @@ const tags = [DISCIPLINE_LABEL[d.discipline], ...d.platforms.split(',').map((t) 
 const reel = d.showreel ?? '';
 const reelIsVideo = /\.(mp4|webm|mov)$/i.test(reel);
 const hasStills = d.finals.some((f) => f.image);
+// branding shows its finished pieces as a scroll of large, uncropped images rather than a carousel (Ed, round 14b)
+const stack = d.discipline === 'branding';
 const overview = d.overview.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 ---
 <BaseLayout title={`${d.title} | ${site.name}`} description={d.dek}>
@@ -77,6 +79,12 @@ const overview = d.overview.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean
             : <img class="reel__media" src={reel} alt={d.showreelAlt} loading="lazy" decoding="async" />}
           {reelIsVideo && <button class="reel__toggle" type="button" aria-pressed="false" data-reel-toggle>Pause</button>}
         </figure>
+      ) : hasStills && stack ? (
+        <div class="finals-stack">
+          {d.finals.filter((f) => f.image).map((f) => (
+            <figure><img src={f.image} alt={f.alt ?? ''} loading="lazy" decoding="async" />{f.caption && <figcaption>{f.caption}</figcaption>}</figure>
+          ))}
+        </div>
       ) : hasStills ? (
         <Gallery label="Finished work" items={d.finals} />
       ) : (
@@ -99,6 +107,10 @@ const overview = d.overview.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean
 <style>
   .case-finals { padding-top: var(--space-xl); }
   .case-finals h2 { margin: 0; }
+  .finals-stack { display: grid; gap: var(--space-xl); margin-top: var(--space-m); }
+  .finals-stack figure { margin: 0; }
+  .finals-stack img { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 18px 40px -20px rgb(20 30 60 / 0.3); }
+  .finals-stack figcaption { margin-top: var(--space-s); font-size: var(--text-sm); color: var(--text-secondary); }
   .case-finals > :global(.gallery.gallery) { margin-block: var(--space-m) 0; }
   /* the showreel: one wide frame, hairline and soft shadow like the story's images */
   .reel { position: relative; margin: var(--space-m) 0 0; }

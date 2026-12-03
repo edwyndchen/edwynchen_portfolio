@@ -24,8 +24,11 @@ def path_d(dr):
 def save(name, page, idxs, pad=0):
     drs = d[page-1].get_drawings()
     sel = [drs[i] for i in idxs]
-    r = fitz.Rect(sel[0]['rect'])
-    for x in sel[1:]: r |= x['rect']
+    # bound by the actual points (curve control points included): the PDF's own rects can undershoot, which chopped the heart
+    pts = [q for x in sel for it in x['items'] for q in it[1:] if isinstance(q, fitz.Point)]
+    pts += [c for x in sel for it in x['items'] if it[0] == 'qu' for c in (it[1].ul, it[1].lr)]
+    pts += [c for x in sel for it in x['items'] if it[0] == 're' for c in (it[1].tl, it[1].br)]
+    r = fitz.Rect(min(q.x for q in pts), min(q.y for q in pts), max(q.x for q in pts), max(q.y for q in pts))
     r = fitz.Rect(r.x0-pad, r.y0-pad, r.x1+pad, r.y1+pad)
     paths = ''.join(f'<path fill-rule="{"evenodd" if x.get("even_odd") else "nonzero"}" d="{path_d(x)}"/>' for x in sel)
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{r.x0:.2f} {r.y0:.2f} {r.width:.2f} {r.height:.2f}" fill="currentColor">{paths}</svg>'

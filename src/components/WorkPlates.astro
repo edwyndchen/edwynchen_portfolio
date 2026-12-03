@@ -28,7 +28,7 @@ const tabs = [
           {t.items.map((s) => (
             <li data-reveal-on-scroll>
               <Plate as="article" class="work__plate">
-                {s.data.cover && <div class="work__media"><img class:list={['work__cover', { 'work__cover--tint': isBranding(s) }]} src={s.data.cover} alt="" width="800" height="450" loading="lazy" /></div>}
+                {s.data.cover && <div class:list={['work__media', { 'work__media--tint': isBranding(s) }]}><img class:list={['work__cover', { 'work__cover--tint': isBranding(s) }]} src={s.data.cover} alt="" width="800" height="450" loading="lazy" /></div>}
                 <p class="label work__meta">{DISCIPLINE_LABEL[s.data.discipline]}</p>
                 <h3><a href={`/work/${s.id}/`}>{s.data.title}</a></h3>
                 <p class="work__outcome">{s.data.outcome}</p>
@@ -45,16 +45,20 @@ const tabs = [
   .work { padding-top: var(--space-xl); position: relative; z-index: 3; overflow-x: clip; } /* above the About cloud walls as they rise over the last cards, so the cards stay readable (Ed, round 10) */
   .work h2 { position: relative; z-index: 1; }
   .work h2 { font-size: var(--step-3); margin-bottom: var(--space-l); }
-  /* the tabs: plain words on a hairline, the chosen one underlined in cobalt */
-  .work__tabs { position: relative; z-index: 1; display: flex; gap: var(--space-l); border-bottom: 1px solid var(--border-hairline); margin-bottom: var(--space-l); }
-  .work__tabs button {
-    min-height: 44px; padding: 0 0 var(--space-xs); margin-bottom: -1px; background: none; border: 0; border-bottom: 2px solid transparent;
-    font: inherit; font-family: var(--font-display); font-size: var(--step-1); color: var(--text-secondary); cursor: pointer;
-    transition: color var(--dur-med) var(--ease-standard), border-color var(--dur-med) var(--ease-standard);
+  /* the tabs (Ed, round 14b: bigger, and obvious which is chosen): a segmented pill, the chosen one filled cobalt */
+  .work__tabs {
+    position: relative; z-index: 1; display: inline-flex; gap: 4px; padding: 4px; margin-bottom: var(--space-l);
+    border: 1px solid var(--cobalt); border-radius: 999px; background: var(--paper-0);
   }
-  .work__tabs button:hover { color: var(--cobalt); }
-  .work__tabs button[aria-selected='true'] { color: var(--cobalt); border-bottom-color: var(--cobalt); }
-  .work__tabs button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+  .work__tabs button {
+    min-height: 52px; padding: 0 var(--space-l); border: 0; border-radius: 999px; background: none; cursor: pointer;
+    font: inherit; font-weight: 600; font-size: var(--step-0); letter-spacing: 0.01em; color: var(--cobalt);
+    transition: background-color var(--dur-med) var(--ease-standard), color var(--dur-med) var(--ease-standard);
+  }
+  .work__tabs button:hover { background: var(--blue-50); }
+  .work__tabs button[aria-selected='true'] { background: var(--cobalt); color: var(--paper-0); }
+  .work__tabs button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+  @media (max-width: 30rem) { .work__tabs { display: flex; } .work__tabs button { flex: 1; padding: 0 var(--space-s); } }
   /* the track: one panel wide, snapping, no scrollbar; its height follows the panel in view (set by the script) */
   .work__track {
     position: relative; z-index: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; column-gap: var(--space-l); align-items: start;
@@ -78,13 +82,17 @@ const tabs = [
   .work :global(.work__plate:hover), .work :global(.work__plate:focus-within) { outline-color: var(--cobalt); }
   .work__media { overflow: hidden; margin-bottom: var(--space-m); }
   .work__cover { width: 100%; height: auto; } /* no multiply: the plate is pure white, so it changed nothing and cost a blend on every scroll frame (round 10) */
-  /* branding covers sit in grey so the page keeps its own palette; the brand's real colours come up on hover (Ed, round 14).
+  /* branding covers sit in the site's cobalt so the page keeps its own palette; the brand's real colours come up on hover
+     (Ed, round 14b: blue, not grey). Greyscale, then a cobalt layer screened on top: darks go cobalt, whites stay white.
      Touch screens can't hover, so they always show the real colours. */
   @media (hover: hover) {
+    .work__media--tint { position: relative; }
+    .work__media--tint::after { content: ''; position: absolute; inset: 0; background: var(--cobalt); mix-blend-mode: screen; pointer-events: none; transition: opacity var(--dur-med) var(--ease-standard); }
     .work__cover--tint { filter: grayscale(1); transition: filter var(--dur-med) var(--ease-standard); }
     .work :global(.work__plate:hover) .work__cover--tint, .work :global(.work__plate:focus-within) .work__cover--tint { filter: none; }
+    .work :global(.work__plate:hover) .work__media--tint::after, .work :global(.work__plate:focus-within) .work__media--tint::after { opacity: 0; }
   }
-  @media (prefers-reduced-motion: reduce) { .work__cover--tint { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .work__cover--tint, .work__media--tint::after { transition: none; } }
   .work__meta { margin-bottom: 0; color: var(--text-secondary); }
   .work h3 { font-size: var(--fluid-display-md); margin: var(--space-xs) 0 var(--space-s); }
   .work h3 a { color: var(--cobalt); text-decoration: none; }

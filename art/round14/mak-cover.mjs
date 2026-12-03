@@ -1,46 +1,30 @@
-// Round 14: Mak Psychology cover, rebuilt crisp from the guide's vectors (art/round14/svg) and Ed's own designs in the
-// concept deck (~/Downloads/mak_concept_presentation-compressed.pdf): his business card front and back, the pattern
-// phone wallpaper and the "we can mak a change" poster. Renders in Mak's real colours; the site greys it until hover.
+// Round 14b: Mak Psychology cover, a brand board rebuilt crisp from the guide's vectors (art/round14/svg): the primary
+// lockup on Deep Ocean, Ed's "we can mak a change" poster, the heart and the icon suite. Real colours; the site tints it
+// cobalt until hover. No business cards or phone (Ed, round 14b).
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 const S = (n) => fs.readFileSync(`art/round14/svg/${n}.svg`, 'utf8');
-const C = { dark: '#21386D', ice: '#EAF4FB', egg: '#F8F2E9', coffee: '#73594B', ground: '#DCE4EC' };
-const pat = (fg, cols, rows, size, gx, gy, off = true) => {
-  let h = '';
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const x = c * gx + (off && r % 2 ? gx / 2 : 0), y = r * gy, dot = (r + c) % 2;
-    h += dot ? `<b class="ring" style="left:${x + size * .32}px;top:${y + size * .3}px;width:${size * .34}px;height:${size * .34}px;border-color:${fg}"></b>`
-             : `<i style="left:${x}px;top:${y}px;width:${size}px;color:${fg}">${S('mark')}</i>`;
-  }
-  return h;
-};
-const front = `<div class="bc" style="background:${C.ice};color:${C.dark}"><h4>GILBERT MAK</h4><h5>Co-Founder &amp; CEO</h5><hr>
-  <p><span>T:</span>(912) 555-1234</p><p><span>M:</span>gilbert@yourwebsite.com</p><p><span>W:</span>yourwebsite.com</p></div>`;
-const back = `<div class="bc" style="background:${C.dark};overflow:hidden"><div class="pat">${pat(C.ice, 7, 5, 34, 66, 52)}</div></div>`;
-const html = `<style>@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=block');
-*{box-sizing:border-box;margin:0}body{width:1600px;height:900px;overflow:hidden;font-family:Montserrat;background:${C.ground};position:relative}
-svg{display:block;width:100%;height:auto}.pat{position:absolute;inset:14px 0 0 14px}.pat i,.pat b{position:absolute;display:block}
-.ring{border:3px solid;border-radius:50%}
-.bc{position:absolute;width:504px;height:288px;border-radius:10px;padding:46px 48px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 26px 50px -14px rgba(20,30,60,.35)}
-.bc h4{font:700 30px Montserrat;letter-spacing:.04em}.bc h5{font:700 17px Montserrat;margin-top:6px}.bc hr{width:34px;border:0;border-top:2px solid;margin:22px 0 18px}
-.bc p{font:500 17px/1.5 Montserrat}.bc p span{display:inline-block;width:34px}
-.phone{position:absolute;width:300px;height:620px;border-radius:48px;background:#16171a;padding:11px;box-shadow:0 30px 60px -16px rgba(20,30,60,.4)}
-.screen{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:${C.ice}}
-.island{position:absolute;left:50%;top:14px;width:86px;height:24px;margin-left:-43px;border-radius:12px;background:#16171a;z-index:2}
-.poster{position:absolute;background:#121418;padding:16px;box-shadow:0 30px 60px -16px rgba(20,30,60,.4)}
-.poster__in{position:relative;width:100%;height:100%;background:${C.ice};overflow:hidden;color:${C.dark}}
-</style>
-<div class="pat" style="inset:0;opacity:.35">${pat('#c4d0dc', 16, 12, 44, 104, 82)}</div>
-<div style="position:absolute;left:64px;top:96px;transform:rotate(-7deg)">${back.replace('class="bc"', 'class="bc" data-b')}</div>
-<div style="position:absolute;left:150px;top:470px;transform:rotate(3deg)">${front}</div>
-<div class="phone" style="left:690px;top:140px"><div class="screen"><span class="island"></span>
-  <div class="pat" style="inset:30px 0 0 18px">${pat(C.dark, 7, 15, 22, 40, 40)}</div>
-  <div style="position:absolute;left:50%;top:50%;width:190px;padding:30px 26px;margin:-70px 0 0 -95px;border-radius:14px;background:${C.ice};color:${C.dark}">${S('primary')}</div></div></div>
-<div class="poster" style="left:1060px;top:190px;width:480px;height:520px"><div class="poster__in">
-  <div style="position:absolute;left:24px;top:24px;width:110px">${S('secondary')}</div>
-  <div style="position:absolute;right:-60px;bottom:-30px;width:400px;color:#9fb0cf;opacity:.7">${S('mark')}</div>
-  <p style="position:absolute;left:28px;bottom:40px;font:500 44px/1.15 Montserrat">we can<br>mak a change</p></div></div>`;
+const C = { dark: '#21386D', ice: '#EAF4FB', egg: '#F8F2E9', coffee: '#73594B', ground: '#F3F3F3' };
+const icons = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => S(`icon-${String(i).padStart(2, '0')}`));
+let pat = '';
+for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+  const x = c * 104 + (r % 2 ? 52 : 0), y = r * 96;
+  pat += (r + c) % 2 ? `<b style="left:${x + 14}px;top:${y + 14}px"></b>` : `<i style="left:${x}px;top:${y}px">${S('mark')}</i>`;
+}
+const html = `<style>@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=block');
+*{box-sizing:border-box;margin:0}body{width:1600px;height:900px;overflow:hidden;background:${C.ground};position:relative;font-family:Montserrat}
+svg{display:block;width:100%;height:auto}.t{position:absolute;border-radius:28px;overflow:hidden}
+.pat i,.pat b{position:absolute;display:block}.pat i{width:44px;color:${C.ice}}.pat b{width:15px;height:15px;border:3px solid ${C.ice};border-radius:50%}</style>
+<div class="t" style="left:40px;top:40px;width:820px;height:820px;background:${C.dark};color:${C.ice}">
+  <div class="pat" style="position:absolute;inset:20px;opacity:.1">${pat}</div>
+  <div style="position:absolute;left:50%;top:50%;width:540px;padding:60px 50px;background:${C.dark};transform:translate(-50%,-50%)">${S('primary')}</div></div>
+<div class="t" style="left:890px;top:40px;width:670px;height:420px;background:${C.ice};color:${C.dark}">
+  <div style="position:absolute;left:40px;top:36px;width:130px">${S('secondary')}</div>
+  <div style="position:absolute;right:-40px;bottom:-60px;width:360px;color:#b7c4dc">${S('mark')}</div>
+  <p style="position:absolute;left:42px;bottom:44px;font-size:54px;line-height:1.12">we can<br>mak a change</p></div>
+<div class="t" style="left:890px;top:490px;width:320px;height:370px;background:${C.coffee};color:${C.egg};display:grid;place-items:center"><div style="width:160px">${S('heart')}</div></div>
+<div class="t" style="left:1240px;top:490px;width:320px;height:370px;background:${C.egg};color:${C.coffee};display:grid;grid-template-columns:repeat(3,1fr);gap:34px 30px;padding:0 44px;align-content:center">${icons.map((s) => `<div>${s}</div>`).join('')}</div>`;
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
 await p.setContent(html, { waitUntil: 'networkidle' }); await p.evaluate(() => document.fonts.ready);
-await p.screenshot({ path: 'art/round14/out/cover-v2.png' });
+await p.screenshot({ path: 'art/round14/out/cover-v3.png' });
 await b.close(); console.log('ok');

@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+await p.goto('http://localhost:3000/'); await p.locator('#work').scrollIntoViewIfNeeded(); await p.waitForTimeout(1200);
+await p.locator('#work').screenshot({ path: 'art/round14/b-tabs.png', clip: undefined }).catch(() => {});
+await p.screenshot({ path: 'art/round14/b-tabs.png' });
+await p.click('#work-tab-branding'); await p.waitForTimeout(1200); await p.mouse.move(2, 2); await p.waitForTimeout(600);
+const panel = p.locator('#work-panel-branding'); await panel.scrollIntoViewIfNeeded();
+await panel.screenshot({ path: 'art/round14/b-tint.png' });
+await p.locator('#work-panel-branding .work__plate').first().hover(); await p.waitForTimeout(700);
+await panel.screenshot({ path: 'art/round14/b-hover.png' });
+await p.goto('http://localhost:3000/work/mak-psychology/'); await p.locator('#finals-title').scrollIntoViewIfNeeded(); await p.waitForTimeout(800);
+await p.screenshot({ path: 'art/round14/b-case.png' });
+await b.close();
