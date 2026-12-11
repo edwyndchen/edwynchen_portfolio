@@ -1,0 +1,67 @@
+---
+// The form guide table header, with its explainer tooltips popping up over each info icon in turn.
+// Shows that every confusing column explains itself, without making readers read every definition.
+// Used by the {% jargonDecoder %} Markdoc tag.
+interface Props { caption?: string }
+const { caption } = Astro.props;
+const base = '/images/case-studies/form-guide-redesign';
+// x = where each info icon sits across the header image, as a percentage of its width
+const tips = [
+  { key: 'last10', x: 29.7, alt: "Tooltip: What does 'Last 10' mean?" },
+  { key: 'career', x: 37.9, alt: "Tooltip: What does 'Career' mean?" },
+  { key: 'rating', x: 46.0, alt: 'Tooltip: What is this Rating?' },
+  { key: 'flucs', x: 85.6, alt: "Tooltip: What does 'Flucs' mean?" },
+];
+---
+<figure class="jd" data-jd>
+  <div class="jd__stage">
+    {tips.map((t, i) => (
+      <span class:list={['jd__tip', { 'is-on': i === 0 }]} style={`--x:${t.x}cqi`}>
+        <img src={`${base}/tipbox-${t.key}.webp`} alt={t.alt} loading="lazy" decoding="async" />
+      </span>
+    ))}
+    <img class="jd__header" src={`${base}/table-header.webp`} loading="lazy" decoding="async"
+      alt="The form guide table header. Last 10, Career, Rating and Flucs each have a small info icon." />
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-jd]').forEach((jd) => {
+    const tips = [...jd.querySelectorAll<HTMLElement>('.jd__tip')];
+    if (reduce) return; // first tooltip stays up
+    let i = 0, timer: number | undefined;
+    const next = () => { tips[i].classList.remove('is-on'); i = (i + 1) % tips.length; tips[i].classList.add('is-on'); };
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting) timer = window.setInterval(next, 2800);
+    }, { threshold: 0.4 }).observe(jd);
+  });
+</script>
+
+<style>
+  .jd { margin: var(--space-xl) 0; container-type: inline-size; }
+  /* --tw: tooltip width. Room above the header for the tooltip, which points down at its icon */
+  .jd__stage { --tw: min(36cqi, 17.5rem); position: relative; padding-top: calc(var(--tw) * 0.6 + 14px); }
+  /* reset the case study's image frame (border, shadow, margin): these are parts of one picture */
+  .jd img { margin: 0; border: 0; box-shadow: none; }
+  .jd .jd__header { display: block; width: 100%; height: auto; border: var(--rule-hair); background: #fff; }
+  .jd__tip {
+    /* the box stays inside the frame; the arrow is drawn here, so it always points at its icon (--x) */
+    --l: clamp(0px, calc(var(--x) - var(--tw) * 0.4), calc(100cqi - var(--tw)));
+    position: absolute; left: var(--l); width: var(--tw);
+    /* the header's icons start about 11% of its height down: the arrow's tip lands just above them */
+    bottom: calc(100cqi * 288 / 2402 * 0.92 + 9px);
+    opacity: 0; transform: translateY(6px); transition: opacity 0.35s ease, transform 0.35s ease;
+    filter: drop-shadow(0 8px 18px rgb(27 28 26 / 0.18));
+  }
+  .jd__tip img { display: block; width: 100%; height: auto; border-radius: calc(var(--tw) * 0.04); }
+  .jd__tip::after {
+    content: ''; position: absolute; top: calc(100% - 1px); left: calc(var(--x) - var(--l)); translate: -50% 0;
+    border: 9px solid transparent; border-top-color: #fff; border-bottom: 0;
+  }
+  .jd__tip.is-on { opacity: 1; transform: none; }
+  .jd figcaption { margin-top: var(--space-s); font-size: var(--text-sm); color: var(--text-secondary); }
+  @media (prefers-reduced-motion: reduce) { .jd__tip { transition: none; } }
+</style>

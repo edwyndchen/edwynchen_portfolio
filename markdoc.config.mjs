@@ -20,5 +20,25 @@ export default defineMarkdocConfig({
         caption: { type: String },
       },
     },
+    beforeAfter: {
+      render: component('./src/components/BeforeAfter.astro'),
+      selfClosing: true,
+      attributes: { items: { type: Array }, caption: { type: String } },
+    },
+    jargonDecoder: {
+      render: component('./src/components/JargonDecoder.astro'),
+      selfClosing: true,
+      attributes: { caption: { type: String } },
+    },
+    indexPhone: {
+      render: component('./src/components/IndexPhone.astro'),
+      selfClosing: true,
+      attributes: { caption: { type: String } },
+    },
+    headerAnatomy: {
+      render: component('./src/components/HeaderAnatomy.astro'),
+      selfClosing: true,
+      attributes: { caption: { type: String } },
+    },
   },
 });

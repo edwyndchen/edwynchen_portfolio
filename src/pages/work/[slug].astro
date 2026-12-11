@@ -6,6 +6,7 @@ import CaseToc from '../../components/CaseToc.astro';
 import AtAGlance from '../../components/AtAGlance.astro';
 import CaseNav from '../../components/CaseNav.astro';
 import Gallery from '../../components/Gallery.astro';
+import BeforeAfter from '../../components/BeforeAfter.astro';
 import Contact from '../../components/Contact.astro';
 import { neighbours, publishedCaseStudies, isBranding, DISCIPLINE_LABEL } from '../../lib/case-studies';
 import { site } from '../../data/site';
@@ -27,14 +28,19 @@ const d = entry.data;
 const heroSrc = d.hero || d.cover;
 const heroAlt = d.hero ? d.heroAlt : d.coverAlt;
 // tags: what kind of work, then where it ran
-const tags = [DISCIPLINE_LABEL[d.discipline], ...d.platforms.split(',').map((t) => t.trim()).filter(Boolean)];
+const list = (v: string) => v.split(',').map((t) => t.trim()).filter(Boolean);
+const tags = [DISCIPLINE_LABEL[d.discipline], ...list(d.tags), ...list(d.platforms)];
 // the finished work: a showreel (video or GIF) when there is one, else the gallery of stills, else one placeholder
 const reel = d.showreel ?? '';
 const reelIsVideo = /\.(mp4|webm|mov)$/i.test(reel);
 const hasStills = d.finals.some((f) => f.image);
+const hasCompare = d.compare.some((c) => c.before && c.after);
 // branding shows its finished pieces as a scroll of large, uncropped images rather than a carousel (Ed, round 14b)
 const stack = d.discipline === 'branding';
-const overview = d.overview.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+// overview paragraphs; **text** shows in bold (for the key numbers). Everything else is escaped.
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const overview = d.overview.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+  .map((p) => esc(p).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'));
 ---
 <BaseLayout title={`${d.title} | ${site.name}`} description={d.dek}>
   <!-- the case study in a neutral palette (Ed, round 12): cream band, cream dividers, gold headings and accents, so
@@ -58,7 +64,7 @@ const overview = d.overview.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean
           {overview.length > 0 && (
             <section class="case-band__overview" aria-labelledby="overview-title">
               <h2 id="overview-title" class="label">Overview</h2>
-              {overview.map((para) => <p>{para}</p>)}
+              {overview.map((para) => <p set:html={para} />)}
             </section>
           )}
         </div>
@@ -72,7 +78,9 @@ const overview = d.overview.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean
          GIF shows the change best; stills in a carousel otherwise; one placeholder until either is added in Keystatic -->
     <section class="wrap case-finals" aria-labelledby="finals-title">
       <h2 id="finals-title" class="label">The finished work</h2>
-      {reel ? (
+      {hasCompare ? (
+        <BeforeAfter items={d.compare} />
+      ) : reel ? (
         <figure class="reel" data-reel>
           {reelIsVideo
             ? <video class="reel__media" src={reel} muted loop playsinline preload="metadata" aria-label={d.showreelAlt} data-reel-video></video>
@@ -154,14 +162,22 @@ const overview = d.overview.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean
   }
   .case-band__overview h2 { color: var(--gold-text); margin: 0 0 var(--space-s); }
   .case-band__overview p { margin: 0 0 var(--space-m); max-width: 60ch; font-size: var(--step-0); line-height: var(--lh-relaxed); }
-  .case-band__overview p:first-of-type { font-family: var(--font-display); font-size: var(--step-1); line-height: var(--lh-snug); color: var(--ink); }
+  /* one typeface for the whole overview (Ed, Dec 2026); the first paragraph just reads a little darker */
+  .case-band__overview p:first-of-type { color: var(--ink); }
+  .case-band__overview :global(strong) { font-weight: var(--fw-bold, 700); color: var(--ink); }
   .case-band__facts { display: grid; gap: var(--space-xl); align-content: start; }
 
-  .case-body { position: relative; padding-top: var(--space-2xl); display: grid; gap: var(--space-l); }
+  .case-body { position: relative; padding-top: var(--space-xl); display: grid; gap: var(--space-l); }
   @media (min-width: 60rem) { .case-body { grid-template-columns: 13rem minmax(0, 1fr); column-gap: var(--space-2xl); } }
   /* headings land below the sticky nav (and the phone link strip) */
   .case-body :global(.prose h2) { scroll-margin-top: 6rem; }
   @media (max-width: 59.99rem) { .case-body :global(.prose h2) { scroll-margin-top: 8.5rem; } }
+  .case-body :global(.prose h2[tabindex="-1"]:focus) { outline: none; }
+  /* on phones the tab strip sits right above the story: keep the first heading close to it (Ed, Dec 2026) */
+  @media (max-width: 59.99rem) {
+    .case-body { gap: var(--space-m); }
+    .case-body :global(.prose > h2:first-child) { margin-top: 0; }
+  }
 </style>
 
 <script>

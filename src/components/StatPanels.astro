@@ -9,13 +9,42 @@ const shown = metrics.slice(0, 4);
     <ul class="stats">
       {shown.map((m) => (
         <li data-stat>
-          <span class="stats__value">{m.value}</span>
+          <span class="stats__value" data-count={/^\d+%$/.test(m.value) ? parseInt(m.value) : undefined}>{m.value}</span>
           <span class="stats__label">{m.label}</span>
         </li>
       ))}
     </ul>
   </section>
 )}
+
+<script>
+  // Whole-number percentages count up from zero the first time the results scroll into view.
+  // Other values (3.5/5, $2M) stay as written. Text is set back to the real value at the end.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('.stats').forEach((list) => {
+      const nums = [...list.querySelectorAll<HTMLElement>('[data-count]')];
+      if (!nums.length) return;
+      const finals = nums.map((n) => n.textContent!);
+      nums.forEach((n) => (n.textContent = '0%'));
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        nums.forEach((n, i) => {
+          const to = +n.dataset.count!, final = finals[i];
+          let t0: number | undefined;
+          const tick = (now: number) => {
+            t0 ??= now + i * 120;
+            const p = Math.min(1, Math.max(0, (now - t0) / 1400));
+            n.textContent = p < 1 ? Math.round(to * (1 - Math.pow(1 - p, 3))) + '%' : final;
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+      }, { threshold: 0.6 });
+      io.observe(list);
+    });
+  }
+</script>
 
 <style>
   /* same quiet gold label as the At a glance heading below it */

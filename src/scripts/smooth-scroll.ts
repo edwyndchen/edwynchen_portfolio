@@ -27,7 +27,9 @@ export function scrollToY(y: number, opts: { immediate?: boolean } = {}): void {
 export function initSmoothScroll(): void {
   if (lenis || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   gsap.registerPlugin(ScrollTrigger);
-  lenis = new Lenis({ lerp: SMOOTH.lerp, wheelMultiplier: SMOOTH.wheelMultiplier });
+  // allowNestedScroll: sideways strips (the case study tabs, carousels) scroll themselves instead of the page
+  // grabbing the trackpad swipe, which made them jitter (Ed, Dec 2026)
+  lenis = new Lenis({ lerp: SMOOTH.lerp, wheelMultiplier: SMOOTH.wheelMultiplier, allowNestedScroll: true });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis?.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);

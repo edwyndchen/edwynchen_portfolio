@@ -83,10 +83,11 @@ const { scroll = false } = Astro.props;
   .paint__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-s) var(--space-m); margin-bottom: var(--space-m); }
   /* the three steps; the current one is marked as the visitor goes (scroll-paint.ts sets data-step on the section) */
   .paint__steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-m); }
-  .paint__steps li { display: inline-flex; align-items: center; gap: var(--space-xs); color: var(--text-secondary); font-size: var(--text-md); }
+  /* steps not reached yet sit in a mid blue (Ed, round 15: the dark ink was too heavy), between the light ring and the bold current step */
+  .paint__steps li { display: inline-flex; align-items: center; gap: var(--space-xs); color: var(--blue-500); font-size: var(--text-md); }
   .paint__num {
     display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; flex: none;
-    border: 1px solid var(--border-default); font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--text-brand);
+    border: 1px solid var(--blue-200); font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--blue-500);
   }
   /* the current step (Ed, round 10): a darker ring, and its label bold and blue */
   [data-step='paint'] [data-step-item='paint'], [data-step='pig'] [data-step-item='pig'], [data-step='seal'] [data-step-item='seal'] { color: var(--text-brand); font-weight: var(--fw-bold); }
@@ -95,12 +96,14 @@ const { scroll = false } = Astro.props;
   :is([data-step='pig'], [data-step='seal'], [data-step='done']) [data-step-item='paint'] .paint__num,
   :is([data-step='seal'], [data-step='done']) [data-step-item='pig'] .paint__num,
   [data-step='done'] [data-step-item='seal'] .paint__num {
-    background: var(--action-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
-    border-color: var(--action-primary); color: transparent;
+    background: var(--blue-500) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
+    border-color: var(--blue-500); color: transparent;
   }
   .paint__prompt { flex-basis: 100%; margin: 0; font-family: var(--font-display); font-style: italic; font-size: var(--fluid-display-sm); color: var(--text-brand); }
   .paint__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
   .paint__buttons [hidden] { display: none; }
+  /* after the seal, its button stays put but switched off, so the row never shifts (Ed, round 15) */
+  .paint__btn[disabled] { opacity: 0.45; cursor: default; transform: none; }
   .paint__btn { display: inline-flex; align-items: center; gap: 0.45rem; }
   .paint__btn svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .paint__quiet { background: var(--surface-raised); }

@@ -1,0 +1,169 @@
+---
+// The mobile form index in Safari on an iPhone: starts at the top of the page, scrolls to the race list, taps Today,
+// then International, then scrolls through the overseas meetings and loops. A short label and a three-part progress
+// bar above the phone say which step is playing. Used by the {% indexPhone %} Markdoc tag.
+// Screens come from Figma (P / Form Index, page "Portfolio mock-ups").
+interface Props { caption?: string }
+const { caption } = Astro.props;
+const base = '/images/case-studies/form-guide-redesign';
+const steps = ['Form index', 'Day of the week', 'Racing code and International'];
+---
+<figure class="ip" data-ip>
+  <div class="ip__head">
+    <p class="ip__label" aria-live="polite"><span class="ip__num" data-num>1</span><span data-label>{steps[0]}</span></p>
+    <button class="ip__replay" type="button" aria-label="Replay the animation">↻ Replay</button>
+  </div>
+  <ol class="ip__progress" aria-hidden="true">
+    {steps.map(() => <li><span></span></li>)}
+  </ol>
+
+  <div class="ip__phone">
+    <div class="ip__screen">
+      <div class="ip__view">
+        <div class="ip__track">
+          <img class="is-on" src={`${base}/index-next.webp`} alt="Mobile form index, Next to Jump, Horses, Australia." loading="lazy" decoding="async" />
+          <img src={`${base}/index-today.webp`} alt="Mobile form index, Today, Horses, Australia." loading="lazy" decoding="async" />
+          <img src={`${base}/index-int.webp`} alt="Mobile form index, Today, Horses, International: Great Britain and New Zealand meetings." loading="lazy" decoding="async" />
+          <span class="ip__tap" aria-hidden="true"></span>
+        </div>
+      </div>
+      <!-- Safari's status and address bar from the Figma screens, held still while the page scrolls under it,
+           with the Dynamic Island on top -->
+      <img class="ip__chrome" src={`${base}/index-chrome.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <span class="ip__island" aria-hidden="true"></span>
+      <!-- Safari's bottom toolbar: back, forward, share, bookmarks, tabs, then the home indicator -->
+      <div class="ip__toolbar" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg>
+        <svg viewBox="0 0 24 24" class="is-off"><path d="m9 4 8 8-8 8"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.5v14c3-.5 6-.1 8 1.5 2-1.6 5-2 8-1.5v-14c-3-.5-6-.1-8 1.5Zm0 0v14"/></svg>
+        <svg viewBox="0 0 24 24"><rect x="4" y="7" width="13" height="13" rx="2.5"/><path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V16"/></svg>
+      </div>
+      <span class="ip__homebar" aria-hidden="true"></span>
+    </div>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  // Positions are in Figma frame units: the screens are 360 wide. The top 94 (status and address bar) are cut off the
+  // screens and shown fixed, so tap positions are measured from below them.
+  const W = 360;
+  const TODAY = { x: 213, y: 811 - 94 }, INTL = { x: 262, y: 911 - 94 };
+  // when each step starts (ms); the loop restarts at LOOP
+  const STEP_AT = [0, 3650, 5950], LOOP = 12000;
+  const LABELS = ['Form index', 'Day of the week', 'Racing code and International'];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-ip]').forEach((ip) => {
+    const view = ip.querySelector<HTMLElement>('.ip__view')!;
+    const track = ip.querySelector<HTMLElement>('.ip__track')!;
+    const imgs = [...track.querySelectorAll('img')];
+    const bars = [...ip.querySelectorAll<HTMLElement>('.ip__progress span')];
+    const label = ip.querySelector<HTMLElement>('[data-label]')!;
+    const num = ip.querySelector<HTMLElement>('[data-num]')!;
+    const tap = ip.querySelector<HTMLElement>('.ip__tap')!;
+    let timers: number[] = [];
+
+    const k = () => view.clientWidth / W; // frame units to pixels
+    const scrollTo = (y: number, ms: number) => {
+      track.style.transition = ms ? `transform ${ms}ms cubic-bezier(.45,.05,.25,1)` : 'none';
+      track.style.transform = `translateY(${-y * k()}px)`;
+    };
+    // a step: swap the screen and the label, and fill its part of the progress bar over the step's length
+    const show = (i: number) => {
+      imgs.forEach((im, j) => im.classList.toggle('is-on', j === i));
+      label.textContent = LABELS[i];
+      num.textContent = String(i + 1);
+      const len = (i < STEP_AT.length - 1 ? STEP_AT[i + 1] : LOOP) - STEP_AT[i];
+      bars.forEach((b, j) => {
+        b.style.transition = 'none';
+        b.style.width = j < i ? '100%' : '0%';
+        if (j !== i) return;
+        if (reduce) { b.style.width = '100%'; return; }
+        void b.offsetWidth;
+        b.style.transition = `width ${len}ms linear`;
+        b.style.width = '100%';
+      });
+    };
+    const pulse = (p: { x: number; y: number }) => {
+      tap.style.left = `${(p.x / W) * 100}%`;
+      tap.style.top = `${p.y * k()}px`;
+      tap.classList.remove('go'); void tap.offsetWidth; tap.classList.add('go');
+    };
+    const stop = () => { timers.forEach(clearTimeout); timers = []; };
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+
+    const run = () => {
+      stop(); show(0); scrollTo(0, 0);
+      if (reduce) { scrollTo(626, 0); return; }
+      at(1400, () => scrollTo(626, 1500));           // scroll from the top down to the tabs
+      at(3300, () => pulse(TODAY));  at(STEP_AT[1], () => show(1));
+      at(5600, () => pulse(INTL));   at(STEP_AT[2], () => show(2));
+      at(7400, () => scrollTo(826, 900));            // Great Britain meetings
+      at(9200, () => scrollTo(1346, 1400));          // New Zealand meetings
+      at(LOOP, run);
+    };
+
+    new IntersectionObserver(([e]) => (e.isIntersecting ? run() : stop()), { threshold: 0.4 }).observe(view);
+    ip.querySelector('.ip__replay')!.addEventListener('click', run);
+    // with reduced motion, the progress parts become buttons to step through by hand
+    if (reduce) {
+      ip.querySelectorAll('.ip__progress li').forEach((li, j) => {
+        li.setAttribute('role', 'button'); li.setAttribute('tabindex', '0');
+        li.addEventListener('click', () => show(j));
+      });
+    }
+  });
+</script>
+
+<style>
+  .ip { --pw: min(300px, 78vw); margin: var(--space-xl) auto; display: flex; flex-direction: column; align-items: center; }
+  /* the case study's image frame (border, shadow, margin) doesn't belong on screens inside a phone */
+  .ip img { margin: 0; border: 0; box-shadow: none; }
+
+  /* step label and progress, the same width as the phone */
+  .ip__head { width: var(--pw); display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); }
+  .ip__label { margin: 0; display: flex; align-items: center; gap: 10px; min-height: 2.4em; font: 500 var(--fluid-display-sm) / 1.15 var(--font-display); color: var(--ink); }
+  .ip__num {
+    flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+    font: 700 0.8rem/1 var(--font-body); color: var(--porcelain); background: var(--cobalt);
+  }
+  .ip__replay { flex: none; background: none; border: 0; padding: 8px 0; color: var(--gold-text); font: 600 var(--text-sm) / 1 var(--font-body); cursor: pointer; }
+  .ip__replay:hover { text-decoration: underline; }
+  .ip__replay:focus-visible { outline: 3px solid var(--wattle-gold); outline-offset: 2px; }
+  .ip__progress { width: var(--pw); margin: 6px 0 var(--space-m); padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .ip__progress li { height: 4px; border-radius: 2px; background: var(--border-strong); overflow: hidden; }
+  .ip__progress span { display: block; height: 100%; width: 0; background: var(--cobalt); }
+
+  /* the phone: titanium edge, black bezel */
+  .ip__phone { width: var(--pw); padding: 9px; border-radius: calc(var(--pw) * 0.17); background: #1b1c1a; box-shadow: inset 0 0 0 1.5px #6b6a66, 0 18px 40px rgb(27 28 26 / 0.18); }
+  .ip__screen { position: relative; aspect-ratio: 9 / 19.5; border-radius: calc(var(--pw) * 0.14); overflow: hidden; background: #fff; container-type: inline-size; }
+  /* the page area, below Safari's bar (94 of the screen's 360 units) */
+  .ip__view { position: absolute; inset: calc(100cqi * 94 / 360) 0 21cqi 0; overflow: hidden; }
+  .ip__track { position: relative; will-change: transform; }
+  .ip__track img { display: block; width: 100%; height: auto; opacity: 0; transition: opacity 0.4s ease; }
+  .ip__track img + img { position: absolute; top: 0; left: 0; }
+  .ip__track img.is-on { opacity: 1; }
+  .ip__tap {
+    position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; pointer-events: none; opacity: 0;
+    background: color-mix(in srgb, var(--cobalt) 25%, transparent); border: 2px solid var(--cobalt);
+  }
+  .ip__tap.go { animation: ip-tap 0.9s ease forwards; }
+  @keyframes ip-tap { 0% { opacity: 0; transform: scale(1.4); } 35% { opacity: 1; transform: scale(0.85); } 60% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
+
+  /* Safari's bar from the screens, fixed at the top; the Dynamic Island sits over its status row */
+  .ip__chrome { position: absolute; inset: 0 0 auto 0; width: 100%; height: auto; z-index: 1; }
+  .ip__island { position: absolute; left: 50%; top: 2.4cqi; translate: -50% 0; z-index: 2; width: 30cqi; height: 8.8cqi; border-radius: 9cqi; background: #000; }
+  .ip__toolbar {
+    position: absolute; inset: auto 0 0 0; height: 21cqi; z-index: 1; padding: 2.4cqi 5cqi 0;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    background: rgb(249 249 249 / 0.96); border-top: 0.5px solid rgb(0 0 0 / 0.15);
+  }
+  .ip__toolbar svg { width: 7cqi; height: 7cqi; fill: none; stroke: #3c3c43; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ip__toolbar svg.is-off { stroke: #c7c7cc; }
+  .ip__homebar { position: absolute; left: 50%; bottom: 2cqi; translate: -50% 0; z-index: 2; width: 36cqi; height: 1.4cqi; border-radius: 1cqi; background: #000; }
+
+  .ip figcaption { width: min(100%, 36rem); margin-top: var(--space-m); text-align: center; font-size: var(--text-sm); color: var(--text-secondary); }
+  @media (prefers-reduced-motion: reduce) { .ip__track, .ip__track img, .ip__progress span { transition: none !important; } }
+</style>

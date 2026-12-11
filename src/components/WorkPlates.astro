@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Plate from './Plate.astro';
 import { publishedCaseStudies, isBranding, DISCIPLINE_LABEL } from '../lib/case-studies';
 const studies = publishedCaseStudies(await getCollection('caseStudies'), false);
-// two tabs (Ed, round 13): the product case studies, and branding and graphic design. Swipe between them on a phone.
+// two tabs (Ed, round 13): the product case studies, and branding and graphic design. Tabs only, no swiping (round 15).
 const tabs = [
   { id: 'product', label: 'Product design', items: studies.filter((s) => !isBranding(s)) },
   { id: 'branding', label: 'Branding', items: studies.filter(isBranding) },
@@ -11,12 +11,16 @@ const tabs = [
 ---
 <section id="work" class="work wrap" aria-labelledby="work-title" data-work-tabs>
   <h2 id="work-title" data-reveal-heading>Selected work</h2>
+  <!-- the bar sticks under the nav while the posts scroll, and leaves once the last post meets it (Ed, round 15) -->
+  <div class="work__body">
   {tabs.length > 1 && (
+    <div class="work__bar">
     <div class="work__tabs" role="tablist" aria-label="Kinds of work" data-tablist>
       {tabs.map((t, i) => (
         <button type="button" role="tab" id={`work-tab-${t.id}`} aria-controls={`work-panel-${t.id}`}
           aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.label}</button>
       ))}
+    </div>
     </div>
   )}
   <!-- the panels sit side by side in a snap scroller, so a phone can swipe from one to the next -->
@@ -28,7 +32,17 @@ const tabs = [
           {t.items.map((s) => (
             <li data-reveal-on-scroll>
               <Plate as="article" class="work__plate">
-                {s.data.cover && <div class:list={['work__media', { 'work__media--tint': isBranding(s) }]}><img class:list={['work__cover', { 'work__cover--tint': isBranding(s) }]} src={s.data.cover} alt="" width="800" height="450" loading="lazy" /></div>}
+                {s.data.cover && (() => {
+                  // a before and after pair in the case study plays on hover: the cover dissolves into the old page, then the new one, and holds
+                  const pair = s.data.compare.find((c) => c.before && c.after);
+                  return (
+                    <div class:list={['work__media', { 'work__media--tint': isBranding(s), 'work__media--seq': pair }]}>
+                      <img class:list={['work__cover', { 'work__cover--tint': isBranding(s) }]} src={s.data.cover} alt="" width="800" height="450" loading="lazy" />
+                      {pair && <img class="work__seq work__seq--before" src={pair.before} alt="" loading="lazy" decoding="async" />}
+                      {pair && <img class="work__seq work__seq--after" src={pair.after} alt="" loading="lazy" decoding="async" />}
+                    </div>
+                  );
+                })()}
                 <p class="label work__meta">{DISCIPLINE_LABEL[s.data.discipline]}</p>
                 <h3><a href={`/work/${s.id}/`}>{s.data.title}</a></h3>
                 <p class="work__outcome">{s.data.outcome}</p>
@@ -39,6 +53,7 @@ const tabs = [
       </div>
     ))}
   </div>
+  </div>
 </section>
 
 <style>
@@ -46,8 +61,19 @@ const tabs = [
   .work h2 { position: relative; z-index: 1; }
   .work h2 { font-size: var(--step-3); margin-bottom: var(--space-l); }
   /* the tabs (Ed, round 14b: bigger, and obvious which is chosen): a segmented pill, the chosen one filled cobalt */
+  .work__body { position: relative; }
+  .work__bar {
+    position: sticky; top: var(--nav-h, 4.5rem); z-index: 2;
+    padding-block: var(--space-s) 0; margin-top: calc(-1 * var(--space-s)); /* no bottom margin: it would make the bar leave early */
+    background: var(--surface-page);
+  }
+  /* a soft fade under the bar, so posts slide under it instead of meeting a hard edge (Ed, round 15) */
+  .work__bar::after {
+    content: ''; position: absolute; left: 0; right: 0; top: 100%; height: var(--space-l); pointer-events: none;
+    background: linear-gradient(var(--surface-page), color-mix(in srgb, var(--surface-page) 0%, transparent));
+  }
   .work__tabs {
-    position: relative; z-index: 1; display: inline-flex; gap: 4px; padding: 4px; margin-bottom: var(--space-l);
+    position: relative; z-index: 1; display: inline-flex; gap: 4px; padding: 4px;
     border: 1px solid var(--cobalt); border-radius: 999px; background: var(--paper-0);
   }
   .work__tabs button {
@@ -62,9 +88,10 @@ const tabs = [
   /* the track: one panel wide, snapping, no scrollbar; its height follows the panel in view (set by the script) */
   .work__track {
     position: relative; z-index: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; column-gap: var(--space-l); align-items: start;
-    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    /* no swiping between the two (Ed, round 15): only the tabs move it */
+    overflow-x: hidden; touch-action: pan-y; scroll-snap-type: x mandatory; scrollbar-width: none;
     /* room for the plates' focus ring inside the scroller's clip */
-    padding: 6px; margin: -6px; transition: height var(--dur-med) var(--ease-standard);
+    padding: 6px; margin: -6px; margin-top: calc(var(--space-l) - 6px); transition: height var(--dur-med) var(--ease-standard);
   }
   .work__track::-webkit-scrollbar { display: none; }
   .work__panel { scroll-snap-align: start; scroll-snap-stop: always; min-width: 0; padding-inline: 6px; }
@@ -73,7 +100,7 @@ const tabs = [
   /* two columns, the right one dropped half a step: a catalogue wall, not a tiled grid */
   @media (min-width: 60rem) {
     .work__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .work__list { padding-bottom: var(--space-xl); }
+    /* room under the list for the dropped column only when it hangs lowest (set by the script), so the sticky bar leaves right at the last post */
     .work__list > li:nth-child(even) { translate: 0 var(--space-xl); }
   }
   /* Plate renders the element, so its passed class needs :global to be styled from here */
@@ -93,6 +120,31 @@ const tabs = [
     .work :global(.work__plate:hover) .work__media--tint::after, .work :global(.work__plate:focus-within) .work__media--tint::after { opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .work__cover--tint, .work__media--tint::after { transition: none; } }
+  /* the hover story (Ed, round 15): the painting dissolves, the old form guide comes up, then turns into the new one and stays */
+  .work__seq { display: none; }
+  @media (hover: hover) {
+    .work__media--seq { position: relative; }
+    .work__media--seq .work__cover { transition: opacity 0.6s var(--ease-standard), filter 0.6s var(--ease-standard), scale 0.6s var(--ease-standard); }
+    .work__seq {
+      display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center;
+      background: var(--paper-0); opacity: 0; filter: blur(6px); scale: 1.03;
+      transition: opacity 0.35s var(--ease-standard), filter 0.35s var(--ease-standard), scale 0.35s var(--ease-standard);
+    }
+    .work :global(.work__plate:hover) .work__media--seq .work__cover,
+    .work :global(.work__plate:focus-within) .work__media--seq .work__cover { opacity: 0; filter: blur(10px); scale: 1.06; }
+    .work :global(.work__plate:hover) .work__seq--before,
+    .work :global(.work__plate:focus-within) .work__seq--before {
+      opacity: 1; filter: none; scale: 1; transition-duration: 0.6s; transition-delay: 0.2s;
+    }
+    .work :global(.work__plate:hover) .work__seq--after,
+    .work :global(.work__plate:focus-within) .work__seq--after {
+      opacity: 1; filter: none; scale: 1; transition-duration: 0.7s; transition-delay: 1.6s;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .work__seq, .work__media--seq .work__cover { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+    .work :global(.work__plate:hover) .work__seq--before { opacity: 0; }
+  }
   .work__meta { margin-bottom: 0; color: var(--text-secondary); }
   .work h3 { font-size: var(--fluid-display-md); margin: var(--space-xs) 0 var(--space-s); }
   .work h3 a { color: var(--cobalt); text-decoration: none; }
@@ -115,9 +167,20 @@ const tabs = [
     const track = root.querySelector<HTMLElement>('[data-track]');
     const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
     if (!track || tabs.length < 2) continue;
+    // the sticky bar sits just under the nav, whatever its height
+    const nav = document.querySelector<HTMLElement>('.nav');
+    if (nav) { const setH = () => root.style.setProperty('--nav-h', `${nav.offsetHeight}px`); setH(); new ResizeObserver(setH).observe(nav); }
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     let current = 0;
-    const fit = () => { track.style.height = `${panels[current].offsetHeight + 12}px`; };
+    const fit = () => {
+      const list = panels[current].querySelector<HTMLElement>('.work__list');
+      if (list) {
+        list.style.paddingBottom = '0px';
+        const lowest = Math.max(...[...list.children].map((li) => li.getBoundingClientRect().bottom));
+        list.style.paddingBottom = `${Math.max(0, Math.ceil(lowest - list.getBoundingClientRect().bottom))}px`;
+      }
+      track.style.height = `${panels[current].offsetHeight + 12}px`;
+    };
     const select = (i: number, focus = false) => {
       current = i;
       tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });

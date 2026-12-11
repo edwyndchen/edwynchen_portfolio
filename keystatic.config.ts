@@ -33,6 +33,41 @@ const sectionImage = block({
   },
 });
 
+// Form guide visuals (rendered by BeforeAfter, JargonDecoder and IndexPhone in src/components; see markdoc.config.mjs)
+const beforeAfter = block({
+  label: 'Before and after',
+  description: 'Pairs of screens; one Before / After switch swaps them all.',
+  schema: {
+    items: fields.array(
+      fields.object({
+        label: fields.text({ label: 'Label', description: 'What these screens are, e.g. Form guide' }),
+        before: fields.image({ label: 'Before image', directory: 'public/images/case-studies', publicPath: '/images/case-studies/' }),
+        after: fields.image({ label: 'After image (same size as before)', directory: 'public/images/case-studies', publicPath: '/images/case-studies/' }),
+        beforeAlt: fields.text({ label: 'Before alt text' }),
+        afterAlt: fields.text({ label: 'After alt text' }),
+      }),
+      { label: 'Screen pairs', itemLabel: (p) => p.fields.label.value || 'Screen pair' },
+    ),
+    caption: fields.text({ label: 'Caption (optional)' }),
+  },
+});
+const jargonDecoder = block({
+  label: 'Form guide: jargon tooltips',
+  description: 'The table header with its explainer tooltips popping up in turn.',
+  schema: { caption: fields.text({ label: 'Caption (optional)' }) },
+});
+const indexPhone = block({
+  label: 'Form index: phone animation',
+  description: 'A phone scrolling the form index, tapping Today then International.',
+  schema: { caption: fields.text({ label: 'Caption (optional)' }) },
+});
+
+const headerAnatomy = block({
+  label: 'Form guide: header anatomy',
+  description: 'The new form guide header with numbered parts and a key.',
+  schema: { caption: fields.text({ label: 'Caption (optional)' }) },
+});
+
 export default config({
   storage: { kind: 'local' },
   ui: { brand: { name: 'Edwyn Chen portfolio' } },
@@ -72,6 +107,7 @@ export default config({
         timeline: text('Timeline'),
         team: text('Team'),
         platforms: text('Platforms', 'Leave blank if not relevant'),
+        tags: text('Extra tags', 'Shown with the case study\'s tags, comma separated, e.g. Data analytics'),
         context: text('Context', 'Leave blank if not relevant'),
         cover: fields.image({
           label: 'Cover art',
@@ -105,6 +141,20 @@ export default config({
             itemLabel: (p) => p.fields.caption.value || p.fields.alt.value || 'Image',
           },
         ),
+        compare: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Label', description: 'What these screens are, e.g. Form guide' }),
+            before: fields.image({ label: 'Before image', directory: 'public/images/case-studies', publicPath: '/images/case-studies/' }),
+            after: fields.image({ label: 'After image (same size as before)', directory: 'public/images/case-studies', publicPath: '/images/case-studies/' }),
+            beforeAlt: fields.text({ label: 'Before alt text' }),
+            afterAlt: fields.text({ label: 'After alt text' }),
+          }),
+          {
+            label: 'Before and after',
+            description: 'Pairs of screens, before and after. One Before / After switch swaps them all. Shown first in the finished work.',
+            itemLabel: (p) => p.fields.label.value || 'Screen pair',
+          },
+        ),
         metrics: fields.array(
           fields.object({
             value: fields.text({ label: 'Value', description: 'Whole numbers, e.g. 52%' }),
@@ -121,7 +171,7 @@ export default config({
               schema: { alt: fields.text({ label: 'Alt text', validation: { length: { min: 1 } } }) },
             },
           },
-          components: { sectionImage, gallery },
+          components: { sectionImage, gallery, beforeAfter, jargonDecoder, indexPhone, headerAnatomy },
         }),
       },
     }),

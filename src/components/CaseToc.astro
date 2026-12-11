@@ -2,13 +2,20 @@
 // "On this page": anchor links to the case study's sections. A sticky column beside the story on desktop, a sticky
 // strip under the nav on phones. The current section is marked as you read (aria-current), by the script below.
 interface Props { headings: { depth: number; slug: string; text: string }[] }
-const items = Astro.props.headings.filter((h) => h.depth === 2);
+// Tabs use a short name for each section, so the strip stays scannable. Common case study sections get a fixed short
+// name; anything else uses the words before its first comma (e.g. "Launch, and the One Thing…" becomes "Launch").
+const SHORT: [RegExp, string][] = [
+  [/result/i, 'Result'], [/problem/i, 'Problem'], [/approach/i, 'Approach'], [/decision|calls i made/i, 'Decisions'],
+  [/^launch/i, 'Launch'], [/takeaway|learn/i, 'Takeaways'], [/came next|what'?s next|next steps/i, 'What’s Next'],
+];
+const short = (t: string) => SHORT.find(([re]) => re.test(t))?.[1] ?? t.split(',')[0];
+const items = Astro.props.headings.filter((h) => h.depth === 2).map((h) => ({ ...h, label: short(h.text) }));
 ---
 {items.length > 1 && (
   <nav class="toc" aria-label="On this page" data-toc>
     <p class="label toc__title">On this page</p>
     <ol>
-      {items.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+      {items.map((h) => <li><a href={`#${h.slug}`} title={h.label === h.text ? undefined : h.text}>{h.label}</a></li>)}
     </ol>
   </nav>
 )}
@@ -32,7 +39,7 @@ const items = Astro.props.headings.filter((h) => h.depth === 2);
     .toc {
       position: sticky; top: 4.5rem; z-index: 5; margin-inline: calc(var(--gutter) * -1); padding: var(--space-2) var(--gutter) 0;
       background: var(--surface-page); border-bottom: 1px solid var(--border-hairline);
-      overflow-x: auto; scrollbar-width: none;
+      overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-width: none;
     }
     .toc::-webkit-scrollbar { display: none; }
     .toc__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -44,23 +51,52 @@ const items = Astro.props.headings.filter((h) => h.depth === 2);
 </style>
 
 <script>
+  import { scrollToY } from '../scripts/smooth-scroll';
   const toc = document.querySelector<HTMLElement>('[data-toc]');
   if (toc) {
     const links = new Map([...toc.querySelectorAll<HTMLAnchorElement>('a')].map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
     const heads = [...links.keys()].map((id) => document.getElementById(id)).filter((h): h is HTMLElement => Boolean(h));
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let currentId = '';
+    let lockUntil = 0; // while a tab's own scroll runs, keep that tab marked
     const mark = (id: string) => {
+      if (id === currentId) return;
+      currentId = id;
       for (const [k, a] of links) if (k === id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-      // keep the current link in view in the phone strip
+      // keep the current tab in view in the phone strip. Only when the section changes, so it never fights a sideways swipe.
       const a = links.get(id);
-      if (a && toc.scrollWidth > toc.clientWidth) toc.scrollTo({ left: a.offsetLeft - 16, behavior: 'auto' });
+      if (a && toc.scrollWidth > toc.clientWidth) toc.scrollTo({ left: a.offsetLeft - 16, behavior: reduce ? 'auto' : 'smooth' });
     };
-    // the current section is the last heading that has passed the top third of the screen
+    // how far below the top of the screen a heading should land: under the nav, and under the tab strip on phones
+    const offset = () => {
+      const r = toc.getBoundingClientRect();
+      return (getComputedStyle(toc).position === 'sticky' && r.top < 200 ? r.bottom : 88) + 16;
+    };
+    // the current section is the last heading that has passed the line just under the tabs; at the very bottom, the last one
     const update = () => {
-      const line = window.innerHeight * 0.33;
+      if (Date.now() < lockUntil) return;
+      const line = offset() + 40;
       let current = heads[0]?.id;
       for (const h of heads) if (h.getBoundingClientRect().top <= line) current = h.id;
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = heads[heads.length - 1]?.id;
       if (current) mark(current);
     };
+    // clicking a tab: scroll its section to just under the tabs, and mark that tab straight away
+    for (const [id, a] of links) {
+      a.addEventListener('click', (e) => {
+        const h = document.getElementById(id);
+        if (!h) return;
+        e.preventDefault();
+        const top = h.getBoundingClientRect().top + window.scrollY - offset();
+        mark(id);
+        lockUntil = Date.now() + (reduce ? 0 : 1400);
+        // through the site's smooth scroller, so the two don't fight (a plain window.scrollTo was being cancelled)
+        scrollToY(top, { immediate: reduce });
+        history.replaceState(null, '', `#${id}`);
+        h.setAttribute('tabindex', '-1');
+        h.focus({ preventScroll: true });
+      });
+    }
     let raf = 0;
     window.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
     update();

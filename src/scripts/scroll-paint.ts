@@ -160,7 +160,9 @@ export function initScrollPaint(root: HTMLElement): () => void {
     root.dataset.step = step;
     btn('auto').hidden = step !== 'paint';
     btn('pig').hidden = step !== 'pig';
-    btn('seal').hidden = step !== 'seal';
+    // the seal button stays once pressed, switched off, so the buttons don't move around (Ed, round 15)
+    btn('seal').hidden = step !== 'seal' && step !== 'done';
+    btn('seal').disabled = step === 'done';
     paper.classList.toggle('is-brush', step === 'paint' || step === 'pig');
     if (step !== 'paint' && step !== 'pig') showBrush(false);
   };

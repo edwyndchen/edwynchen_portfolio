@@ -1,0 +1,75 @@
+---
+// Decision 1: the new form guide header and the top of the runner table, with numbered markers down the left edge
+// and a key underneath. The markers light up one at a time with their key line while the figure is in view.
+// Used by the {% headerAnatomy %} Markdoc tag.
+interface Props { caption?: string }
+const { caption } = Astro.props;
+// y = how far down the image each part sits, as a percentage
+const parts = [
+  { y: 3.1, title: 'Meeting picker', body: 'Switch track without leaving the race.' },
+  { y: 12.3, title: 'Race buttons', body: 'Every race at the meeting, with badges for tips and offers.' },
+  { y: 25, title: 'Race name and details', body: 'Time to jump, track, distance, weather and prize money in one line.' },
+  { y: 39.9, title: 'Analysis, tips and offers', body: 'Punters’ own read, one tap away.' },
+  { y: 47.7, title: 'Tool tabs', body: 'Every premium tool for this race, in one row.' },
+  { y: 65.5, title: 'The table punters know', body: 'Same columns, grouped so you can compare down them.' },
+];
+---
+<figure class="ha" data-ha>
+  <div class="ha__stage">
+    <img src="/images/case-studies/form-guide-redesign/header-anatomy.webp" width="1230" height="740" loading="lazy" decoding="async"
+      alt="The new form guide header: meeting picker, race buttons, race details, analysis and offers buttons, tool tabs, then the runner table." />
+    {parts.map((p, i) => <span class="ha__dot" style={`--y:${p.y}%`} aria-hidden="true">{i + 1}</span>)}
+  </div>
+  <ol class="ha__key">
+    {parts.map((p) => <li><strong>{p.title}</strong> {p.body}</li>)}
+  </ol>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-ha]').forEach((ha) => {
+    const dots = [...ha.querySelectorAll('.ha__dot')];
+    const keys = [...ha.querySelectorAll('.ha__key li')];
+    const light = (i: number) => {
+      dots.forEach((d, j) => d.classList.toggle('is-on', j === i));
+      keys.forEach((k, j) => k.classList.toggle('is-on', j === i));
+    };
+    // hovering a key line lights its marker
+    keys.forEach((k, i) => k.addEventListener('mouseenter', () => { clearInterval(timer); light(i); }));
+    let i = 0, timer: number | undefined;
+    if (reduce) return;
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting) { light(i); timer = window.setInterval(() => { i = (i + 1) % dots.length; light(i); }, 2200); }
+    }, { threshold: 0.4 }).observe(ha);
+  });
+</script>
+
+<style>
+  .ha { margin: var(--space-xl) 0; }
+  /* room on the left for the markers, which sit half over the image's edge */
+  .ha__stage { position: relative; margin-left: 16px; }
+  .ha img { margin: 0; box-shadow: none; }
+  .ha__stage img { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); background: #fff; }
+  .ha__dot {
+    position: absolute; left: 0; top: var(--y); translate: -50% 0; width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center; font: 700 0.875rem/1 var(--font-body); color: var(--cobalt);
+    background: var(--porcelain); border: 1.5px solid var(--cobalt); box-shadow: 0 2px 6px rgb(27 28 26 / 0.15);
+    transition: background 0.3s ease, color 0.3s ease, scale 0.3s ease;
+  }
+  .ha__dot.is-on { background: var(--cobalt); color: var(--porcelain); scale: 1.12; }
+  .ha__key { margin: var(--space-m) 0 0; padding: 0; list-style: none; counter-reset: k; display: grid; gap: var(--space-xs) var(--space-l); }
+  @media (min-width: 40rem) { .ha__key { grid-template-columns: 1fr 1fr; } }
+  .ha__key li { counter-increment: k; position: relative; padding-left: 2.25rem; font-size: var(--text-sm); color: var(--text-secondary); transition: color 0.3s ease; }
+  .ha__key li::before {
+    content: counter(k); position: absolute; left: 0; top: 0.05em; width: 1.5rem; height: 1.5rem; border-radius: 50%;
+    display: grid; place-items: center; font: 700 0.75rem/1 var(--font-body); color: var(--cobalt); border: 1.5px solid var(--cobalt);
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  .ha__key li.is-on { color: var(--ink); }
+  .ha__key li.is-on::before { background: var(--cobalt); color: var(--porcelain); }
+  .ha__key strong { color: var(--ink); }
+  .ha figcaption { margin-top: var(--space-s); font-size: var(--text-sm); color: var(--text-secondary); }
+  @media (prefers-reduced-motion: reduce) { .ha__dot, .ha__key li, .ha__key li::before { transition: none; } }
+</style>

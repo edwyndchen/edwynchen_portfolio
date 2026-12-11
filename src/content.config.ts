@@ -19,6 +19,7 @@ const caseStudies = defineCollection({
       timeline: z.string().default(''),
       team: z.string().default(''),
       platforms: z.string().default(''),
+      tags: z.string().default(''),
       context: z.string().default(''),
       cover: z.string().nullish(),
       coverAlt: z.string().default(''),
@@ -28,6 +29,8 @@ const caseStudies = defineCollection({
       showreel: z.string().nullish(),
       showreelAlt: z.string().default(''),
       finals: z.array(z.object({ image: z.string().nullish(), alt: z.string().default(''), caption: z.string().default('') })).default([]),
+      // before and after: screen pairs swapped by one Before / After switch; shown first in the finished work when set
+      compare: z.array(z.object({ label: z.string().default(''), before: z.string().nullish(), after: z.string().nullish(), beforeAlt: z.string().default(''), afterAlt: z.string().default('') })).default([]),
       metrics: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
     })
     .refine((d) => !d.cover || d.coverAlt.trim().length > 0, {

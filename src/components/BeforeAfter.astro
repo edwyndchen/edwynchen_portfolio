@@ -1,0 +1,175 @@
+---
+// Before and after, as a carousel: one slide per pair of screens (e.g. form guide, form index).
+// One control row stays put above the slides: the current slide's title (it animates as the slides change), the
+// Before / After switch, and the previous / next arrows. The switch acts on the slide in view.
+// Every slide starts on Before, then flips to After a moment after it first comes into view.
+// Each pair needs two images of the same size and framing. Used by the case study's "compare" field
+// and the {% beforeAfter %} Markdoc tag.
+interface Item { label?: string; before?: string | null; after?: string | null; beforeAlt?: string; afterAlt?: string }
+interface Props { items: Item[]; caption?: string }
+const { items = [], caption } = Astro.props;
+const pairs = items.filter((i) => i.before && i.after);
+const id = `ba-${Math.random().toString(36).slice(2, 7)}`;
+const many = pairs.length > 1;
+---
+{pairs.length > 0 && (
+  <section class="ba" aria-roledescription="carousel" aria-label="Before and after" data-ba>
+    <div class="ba__bar">
+      <p class="ba__title" aria-live="polite">
+        <span class="ba__title-text" data-title>{pairs[0].label ?? ''}</span>
+        {many && <span class="ba__count"><span data-current>1</span> / {pairs.length}</span>}
+      </p>
+      <div class="ba__controls">
+        <div class="ba__switch" role="group" aria-label="Show before or after">
+          <button type="button" aria-pressed="true" data-show="before">Before</button>
+          <button type="button" aria-pressed="false" data-show="after">After</button>
+        </div>
+        {many && (
+          <div class="ba__arrows">
+            <button type="button" class="ba__nav" aria-controls={id} data-prev disabled><span aria-hidden="true">←</span><span class="visually-hidden">Previous</span></button>
+            <button type="button" class="ba__nav" aria-controls={id} data-next><span aria-hidden="true">→</span><span class="visually-hidden">Next</span></button>
+          </div>
+        )}
+      </div>
+    </div>
+    <ul class="ba__track" id={id} tabindex="0" aria-label={`Before and after, ${pairs.length} slides`}>
+      {pairs.map((p, i) => (
+        <li class="ba__slide" data-state="before" data-label={p.label ?? ''} aria-roledescription="slide" aria-label={`${i + 1} of ${pairs.length}${p.label ? `: ${p.label}` : ''}`}>
+          <div class="ba__frame">
+            <img class="ba__img ba__img--before" src={p.before!} alt={p.beforeAlt ?? ''} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+            <img class="ba__img ba__img--after" src={p.after!} alt={p.afterAlt ?? ''} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+          </div>
+        </li>
+      ))}
+    </ul>
+    {caption && <p class="ba__caption">{caption}</p>}
+  </section>
+)}
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FLIP_DELAY = 1200; // ms a slide is in view before it shows After
+
+  document.querySelectorAll<HTMLElement>('[data-ba]').forEach((ba) => {
+    const track = ba.querySelector<HTMLElement>('.ba__track')!;
+    const slides = [...ba.querySelectorAll<HTMLElement>('.ba__slide')];
+    const buttons = [...ba.querySelectorAll<HTMLButtonElement>('[data-show]')];
+    const title = ba.querySelector<HTMLElement>('[data-title]')!;
+    const count = ba.querySelector('[data-current]');
+    const prev = ba.querySelector<HTMLButtonElement>('[data-prev]');
+    const next = ba.querySelector<HTMLButtonElement>('[data-next]');
+    let current = 0;
+    let touched = false; // once the reader uses the switch, nothing flips by itself
+    let inView = false;
+    let timer: number | undefined;
+
+    const syncSwitch = () => {
+      const state = slides[current].dataset.state;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === state)));
+    };
+    const setState = (slide: HTMLElement, state: string) => { slide.dataset.state = state; syncSwitch(); };
+
+    // flip the slide in view to After, once, a short moment after it is on screen
+    const queueFlip = () => {
+      clearTimeout(timer);
+      const slide = slides[current];
+      if (reduce || touched || !inView || slide.dataset.flipped) return;
+      timer = window.setTimeout(() => { slide.dataset.flipped = '1'; setState(slide, 'after'); }, FLIP_DELAY);
+    };
+
+    // the title slides out and the new one slides in
+    const swapTitle = (text: string) => {
+      if (reduce) { title.textContent = text; return; }
+      title.classList.add('is-out');
+      window.setTimeout(() => {
+        title.textContent = text;
+        title.classList.remove('is-out');
+        title.classList.add('is-in');
+        void title.offsetWidth;
+        title.classList.remove('is-in');
+      }, 180);
+    };
+
+    const step = () => (slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : 1);
+    const index = () => Math.round(track.scrollLeft / step());
+    const go = (i: number) => {
+      const n = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ left: slides[n].offsetLeft - slides[0].offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+    };
+    const onScroll = () => {
+      const i = index();
+      if (i === current) return;
+      current = i;
+      if (count) count.textContent = String(i + 1);
+      if (prev) prev.disabled = i <= 0;
+      if (next) next.disabled = i >= slides.length - 1;
+      swapTitle(slides[i].dataset.label ?? '');
+      syncSwitch();
+      queueFlip();
+    };
+
+    buttons.forEach((b) => b.addEventListener('click', () => { touched = true; clearTimeout(timer); setState(slides[current], b.dataset.show!); }));
+    prev?.addEventListener('click', () => go(current - 1));
+    next?.addEventListener('click', () => go(current + 1));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+    });
+    let raf = 0;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(onScroll); }, { passive: true });
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) queueFlip(); else clearTimeout(timer); }, { threshold: 0.5 }).observe(track);
+  });
+</script>
+
+<style>
+  /* one slide at a time, at a readable width; the control row lines up with it */
+  .ba { margin: var(--space-m) auto 0; max-width: 46rem; }
+
+  /* the control row: title on the left, switch and arrows on the right; it never moves as the slides change */
+  .ba__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-s) var(--space-m); margin-bottom: var(--space-m); }
+  .ba__title { margin: 0; display: flex; align-items: baseline; gap: var(--space-s); overflow: hidden; }
+  .ba__title-text {
+    display: inline-block; font-family: var(--font-display); font-size: var(--fluid-display-sm); line-height: 1.2; color: var(--ink);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .ba__title-text.is-out { opacity: 0; transform: translateY(-0.5em); }
+  .ba__title-text.is-in { opacity: 0; transform: translateY(0.5em); transition: none; }
+  .ba__count { font-size: var(--text-sm); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .ba__controls { display: flex; align-items: center; gap: var(--space-s); margin-left: auto; }
+
+  .ba__switch { display: inline-flex; flex: none; padding: 3px; gap: 3px; border: var(--rule-hair); border-radius: 999px; background: var(--surface-raised); }
+  .ba__switch button {
+    min-height: 40px; min-width: 5rem; padding: 0 var(--space-s); border: 0; border-radius: 999px; cursor: pointer;
+    font: inherit; font-size: var(--text-sm); font-weight: var(--fw-semibold);
+    color: var(--text-secondary); background: transparent; transition: background 0.25s ease, color 0.25s ease;
+  }
+  .ba__switch button[aria-pressed='true'] { background: var(--cobalt); color: var(--porcelain); }
+  .ba__arrows { display: flex; gap: 6px; }
+  .ba__nav {
+    display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; cursor: pointer;
+    font: inherit; font-size: 1.1rem; color: var(--cobalt); background: var(--surface-raised); border: 1px solid var(--border-strong);
+    transition: border-color 0.2s ease, opacity 0.2s ease;
+  }
+  .ba__nav:hover:not(:disabled) { border-color: var(--cobalt); }
+  .ba__nav:disabled { opacity: 0.35; cursor: default; }
+  .ba__switch button:focus-visible, .ba__nav:focus-visible { outline: 3px solid var(--wattle-gold); outline-offset: 2px; }
+
+  .ba__track {
+    list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 100%;
+    gap: var(--space-m); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .ba__track::-webkit-scrollbar { display: none; }
+  .ba__track:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+  .ba__slide { scroll-snap-align: start; min-width: 0; }
+
+  /* the after image sits on top and fades in; the before image holds the frame's size */
+  .ba__frame { display: grid; }
+  .ba__img { grid-area: 1 / 1; display: block; width: 100%; height: auto; transition: opacity 0.5s ease; }
+  .ba__img--after { opacity: 0; }
+  .ba__slide[data-state='after'] .ba__img--after { opacity: 1; }
+  .ba__slide[data-state='after'] .ba__img--before { opacity: 0; }
+
+  .ba__caption { margin-top: var(--space-s); font-size: var(--text-sm); color: var(--text-secondary); }
+  @media (max-width: 30rem) { .ba__switch button { min-width: 4.25rem; } }
+  @media (prefers-reduced-motion: reduce) { .ba__img, .ba__switch button, .ba__title-text { transition: none; } }
+</style>
