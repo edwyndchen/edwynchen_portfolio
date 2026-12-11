@@ -40,6 +40,8 @@ const tabs = [
                       <img class:list={['work__cover', { 'work__cover--tint': isBranding(s) }]} src={s.data.cover} alt="" width="800" height="450" loading="lazy" />
                       {pair && <img class="work__seq work__seq--before" src={pair.before} alt="" loading="lazy" decoding="async" />}
                       {pair && <img class="work__seq work__seq--after" src={pair.after} alt="" loading="lazy" decoding="async" />}
+                      {pair && <span class="work__tag work__tag--before" aria-hidden="true">Before</span>}
+                      {pair && <span class="work__tag work__tag--after" aria-hidden="true">After</span>}
                     </div>
                   );
                 })()}
@@ -72,6 +74,12 @@ const tabs = [
     content: ''; position: absolute; left: 0; right: 0; top: 100%; height: var(--space-l); pointer-events: none;
     background: linear-gradient(var(--surface-page), color-mix(in srgb, var(--surface-page) 0%, transparent));
   }
+  /* once the About clouds reach it, the bar slides up and away (Ed, round 17: it hung over the parting clouds with a
+     strip of page colour and an odd fade) */
+  .work__bar { transition: opacity var(--dur-med) var(--ease-standard), translate var(--dur-med) var(--ease-standard), visibility 0s; }
+  .work__bar.is-gone { opacity: 0; translate: 0 -0.75rem; visibility: hidden; pointer-events: none;
+    transition: opacity var(--dur-med) var(--ease-standard), translate var(--dur-med) var(--ease-standard), visibility 0s var(--dur-med); }
+  @media (prefers-reduced-motion: reduce) { .work__bar, .work__bar.is-gone { transition: none; } }
   .work__tabs {
     position: relative; z-index: 1; display: inline-flex; gap: 4px; padding: 4px;
     border: 1px solid var(--cobalt); border-radius: 999px; background: var(--paper-0);
@@ -121,7 +129,7 @@ const tabs = [
   }
   @media (prefers-reduced-motion: reduce) { .work__cover--tint, .work__media--tint::after { transition: none; } }
   /* the hover story (Ed, round 15): the painting dissolves, the old form guide comes up, then turns into the new one and stays */
-  .work__seq { display: none; }
+  .work__seq, .work__tag { display: none; }
   @media (hover: hover) {
     .work__media--seq { position: relative; }
     .work__media--seq .work__cover { transition: opacity 0.6s var(--ease-standard), filter 0.6s var(--ease-standard), scale 0.6s var(--ease-standard); }
@@ -138,12 +146,26 @@ const tabs = [
     }
     .work :global(.work__plate:hover) .work__seq--after,
     .work :global(.work__plate:focus-within) .work__seq--after {
-      opacity: 1; filter: none; scale: 1; transition-duration: 0.7s; transition-delay: 1.6s;
+      opacity: 1; filter: none; scale: 1; transition-duration: 0.6s; transition-delay: 0.8s;
     }
+    /* Before / After labels follow the two screens (Ed, round 16) */
+    .work__tag {
+      display: block; position: absolute; top: var(--space-s); left: var(--space-s); z-index: 1; opacity: 0;
+      padding: 0.3em 0.75em; border-radius: 999px; background: var(--cobalt); box-shadow: 0 2px 8px rgb(27 28 26 / 0.14);
+      font: 600 0.75rem/1.2 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--porcelain);
+    }
+    .work :global(.work__plate:hover) .work__tag--before,
+    .work :global(.work__plate:focus-within) .work__tag--before { animation: work-tag-before 1.1s var(--ease-standard) forwards; }
+    .work :global(.work__plate:hover) .work__tag--after,
+    .work :global(.work__plate:focus-within) .work__tag--after { animation: work-tag-after 0.4s var(--ease-standard) 0.9s forwards; }
+    @keyframes work-tag-before { 0%, 25% { opacity: 0; } 50%, 75% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes work-tag-after { from { opacity: 0; } to { opacity: 1; } }
   }
   @media (prefers-reduced-motion: reduce) {
     .work__seq, .work__media--seq .work__cover { transition-duration: 0.01s !important; transition-delay: 0s !important; }
     .work :global(.work__plate:hover) .work__seq--before { opacity: 0; }
+    .work :global(.work__plate:hover) .work__tag--before { animation: none; }
+    .work :global(.work__plate:hover) .work__tag--after { animation-delay: 0s; animation-duration: 0.01s; }
   }
   .work__meta { margin-bottom: 0; color: var(--text-secondary); }
   .work h3 { font-size: var(--fluid-display-md); margin: var(--space-xs) 0 var(--space-s); }
@@ -213,6 +235,24 @@ const tabs = [
         if (best !== current) select(best);
       }, 90);
     }, { passive: true });
+    // the bar leaves as soon as the About section's clouds (or, without motion, the section itself) reach its foot,
+    // and comes back when you scroll up past that point
+    const bar = root.querySelector<HTMLElement>('.work__bar');
+    const about = document.querySelector<HTMLElement>('[data-about]');
+    if (bar && about) {
+      const walls = about.querySelector<HTMLElement>('[data-about-walls]');
+      let raf = 0;
+      const check = () => {
+        raf = 0;
+        const edge = walls && walls.offsetParent ? walls.getBoundingClientRect().top : about.getBoundingClientRect().top;
+        const bottom = bar.getBoundingClientRect().bottom, foot = bottom + bar.offsetHeight * 0.5;
+        bar.classList.toggle('is-gone', edge < foot || bottom <= 0);
+      };
+      const queue = () => { if (!raf) raf = requestAnimationFrame(check); };
+      window.addEventListener('scroll', queue, { passive: true });
+      window.addEventListener('resize', queue);
+      check();
+    }
     new ResizeObserver(fit).observe(panels[0]);
     panels.slice(1).forEach((p) => new ResizeObserver(fit).observe(p));
     fit();

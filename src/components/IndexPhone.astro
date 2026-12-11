@@ -49,7 +49,7 @@ const steps = ['Form index', 'Day of the week', 'Racing code and International']
   // Positions are in Figma frame units: the screens are 360 wide. The top 94 (status and address bar) are cut off the
   // screens and shown fixed, so tap positions are measured from below them.
   const W = 360;
-  const TODAY = { x: 213, y: 811 - 94 }, INTL = { x: 262, y: 911 - 94 };
+  const TODAY = { x: 213, y: 808 - 94 }, INTL = { x: 262, y: 908 - 94 };
   // when each step starts (ms); the loop restarts at LOOP
   const STEP_AT = [0, 3650, 5950], LOOP = 12000;
   const LABELS = ['Form index', 'Day of the week', 'Racing code and International'];
@@ -96,12 +96,12 @@ const steps = ['Form index', 'Day of the week', 'Racing code and International']
 
     const run = () => {
       stop(); show(0); scrollTo(0, 0);
-      if (reduce) { scrollTo(626, 0); return; }
-      at(1400, () => scrollTo(626, 1500));           // scroll from the top down to the tabs
+      if (reduce) { scrollTo(623, 0); return; }
+      at(1400, () => scrollTo(623, 1500));           // scroll from the top down to the tabs
       at(3300, () => pulse(TODAY));  at(STEP_AT[1], () => show(1));
       at(5600, () => pulse(INTL));   at(STEP_AT[2], () => show(2));
-      at(7400, () => scrollTo(826, 900));            // Great Britain meetings
-      at(9200, () => scrollTo(1346, 1400));          // New Zealand meetings
+      at(7400, () => scrollTo(823, 900));            // Great Britain meetings
+      at(9200, () => scrollTo(1343, 1400));          // New Zealand meetings
       at(LOOP, run);
     };
 

@@ -4,24 +4,24 @@
 // Used by the {% headerAnatomy %} Markdoc tag.
 interface Props { caption?: string }
 const { caption } = Astro.props;
-// y = how far down the image each part sits, as a percentage
+// y = the centre of each part, as a percentage of the image's height
 const parts = [
-  { y: 3.1, title: 'Meeting picker', body: 'Switch track without leaving the race.' },
-  { y: 12.3, title: 'Race buttons', body: 'Every race at the meeting, with badges for tips and offers.' },
-  { y: 25, title: 'Race name and details', body: 'Time to jump, track, distance, weather and prize money in one line.' },
-  { y: 39.9, title: 'Analysis, tips and offers', body: 'Punters’ own read, one tap away.' },
-  { y: 47.7, title: 'Tool tabs', body: 'Every premium tool for this race, in one row.' },
-  { y: 65.5, title: 'The table punters know', body: 'Same columns, grouped so you can compare down them.' },
+  { y: 4.9, title: 'Meeting picker', body: 'Switch track without leaving the race.' },
+  { y: 13.9, title: 'Race buttons', body: 'Every race at the meeting, with badges for tips and offers.' },
+  { y: 22.4, title: 'Race name and details', body: 'Time to jump, track, distance, weather and prize money in one line.' },
+  { y: 41, title: 'Analysis, tips and offers', body: 'Punters’ own read, one tap away.' },
+  { y: 48.7, title: 'Tool tabs', body: 'Every premium tool for this race, in one row.' },
+  { y: 66.2, title: 'The table punters know', body: 'Same columns, grouped so you can compare down them.' },
 ];
 ---
 <figure class="ha" data-ha>
   <div class="ha__stage">
-    <img src="/images/case-studies/form-guide-redesign/header-anatomy.webp" width="1230" height="740" loading="lazy" decoding="async"
+    <img src="/images/case-studies/form-guide-redesign/header-anatomy.webp" width="1230" height="754" loading="lazy" decoding="async"
       alt="The new form guide header: meeting picker, race buttons, race details, analysis and offers buttons, tool tabs, then the runner table." />
     {parts.map((p, i) => <span class="ha__dot" style={`--y:${p.y}%`} aria-hidden="true">{i + 1}</span>)}
   </div>
   <ol class="ha__key">
-    {parts.map((p) => <li><strong>{p.title}</strong> {p.body}</li>)}
+    {parts.map((p) => <li><strong>{p.title}:</strong> {p.body}</li>)}
   </ol>
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
@@ -53,7 +53,7 @@ const parts = [
   .ha img { margin: 0; box-shadow: none; }
   .ha__stage img { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); background: #fff; }
   .ha__dot {
-    position: absolute; left: 0; top: var(--y); translate: -50% 0; width: 30px; height: 30px; border-radius: 50%;
+    position: absolute; left: 0; top: var(--y); translate: -50% -50%; width: 30px; height: 30px; border-radius: 50%;
     display: grid; place-items: center; font: 700 0.875rem/1 var(--font-body); color: var(--cobalt);
     background: var(--porcelain); border: 1.5px solid var(--cobalt); box-shadow: 0 2px 6px rgb(27 28 26 / 0.15);
     transition: background 0.3s ease, color 0.3s ease, scale 0.3s ease;

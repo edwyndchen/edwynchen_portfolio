@@ -35,6 +35,21 @@ export default defineMarkdocConfig({
       selfClosing: true,
       attributes: { caption: { type: String } },
     },
+    quickForm: {
+      render: component('./src/components/QuickFormHover.astro'),
+      selfClosing: true,
+      attributes: { caption: { type: String } },
+    },
+    phoneShots: {
+      render: component('./src/components/PhoneShots.astro'),
+      selfClosing: true,
+      attributes: { shots: { type: Array }, caption: { type: String } },
+    },
+    bookieRefresh: {
+      render: component('./src/components/BookieRefresh.astro'),
+      selfClosing: true,
+      attributes: { caption: { type: String } },
+    },
     headerAnatomy: {
       render: component('./src/components/HeaderAnatomy.astro'),
       selfClosing: true,

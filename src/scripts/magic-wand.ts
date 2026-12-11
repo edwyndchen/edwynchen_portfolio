@@ -34,7 +34,7 @@ export const WAND = {
  * A tap on a phone bursts from the finger. Skipped for reduced motion.
  */
 export const SPARKS = {
-  count: 16,
+  count: 22,
   aim: -135,
   spread: 80,
   reach: [40, 120] as [number, number],
@@ -48,9 +48,57 @@ const STAR5 = 'polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 9
 const STAR4 = 'polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%)';
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
+/** Extras on a tap (Ed, round 17: more magic): a ring of light that opens from the tip, a ring of small sparkles all
+ *  the way round it, and a drift of tiny motes that float up and fade after the stars have gone. */
+export const FLOURISH = {
+  ring: { size: 150, duration: 0.6 },
+  halo: { count: 10, reach: [30, 60] as [number, number], size: [4, 8] as [number, number] },
+  motes: { count: 12, rise: [40, 110] as [number, number], spread: 60, duration: [1.1, 1.8] as [number, number], size: [2.5, 5] as [number, number] },
+};
+
+const spark = (cls: string, size: number) => {
+  const el = document.createElement('span');
+  el.className = cls;
+  el.setAttribute('aria-hidden', 'true');
+  el.style.width = el.style.height = `${size}px`;
+  document.body.append(el);
+  return el;
+};
+
+/** The ring, the halo and the motes round (x, y). */
+function flourish(x: number, y: number): void {
+  const ring = spark('magic-ring', FLOURISH.ring.size);
+  gsap.set(ring, { x: x - FLOURISH.ring.size / 2, y: y - FLOURISH.ring.size / 2, scale: 0.1, opacity: 0.9 });
+  gsap.to(ring, { scale: 1, opacity: 0, duration: FLOURISH.ring.duration, ease: 'power2.out', onComplete: () => ring.remove() });
+  const { halo, motes } = FLOURISH;
+  for (let i = 0; i < halo.count; i++) {
+    const size = rand(halo.size[0], halo.size[1]);
+    const el = spark('magic-spark', size);
+    el.style.clipPath = STAR4;
+    el.style.background = SPARKS.colours[(i + 2) % SPARKS.colours.length];
+    const a = (i / halo.count) * Math.PI * 2 + rand(-0.2, 0.2), d = rand(halo.reach[0], halo.reach[1]);
+    gsap.set(el, { x: x - size / 2, y: y - size / 2, scale: 0, rotation: rand(0, 90) });
+    gsap.timeline({ onComplete: () => el.remove() })
+      .to(el, { x: x - size / 2 + Math.cos(a) * d, y: y - size / 2 + Math.sin(a) * d, scale: 1, duration: 0.45, ease: 'power2.out' })
+      .to(el, { scale: 0, opacity: 0, rotation: '+=120', duration: 0.4, ease: 'power1.in' }, 0.3);
+  }
+  for (let i = 0; i < motes.count; i++) {
+    const size = rand(motes.size[0], motes.size[1]);
+    const el = spark('magic-mote', size);
+    const t = rand(motes.duration[0], motes.duration[1]);
+    const sx = x + rand(-motes.spread, motes.spread) * 0.5;
+    gsap.set(el, { x: sx - size / 2, y: y - size / 2, opacity: 0 });
+    gsap.timeline({ delay: rand(0.1, 0.45), onComplete: () => el.remove() })
+      .to(el, { opacity: rand(0.5, 0.9), duration: 0.2 })
+      .to(el, { y: `-=${rand(motes.rise[0], motes.rise[1])}`, x: `+=${rand(-motes.spread, motes.spread) * 0.4}`, duration: t, ease: 'sine.out' }, 0)
+      .to(el, { opacity: 0, duration: t * 0.5, ease: 'power1.in' }, t * 0.5);
+  }
+}
+
 /** Throws one burst of sparks from (x, y), in viewport px. */
 export function burst(x: number, y: number): void {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  flourish(x, y);
   for (let i = 0; i < SPARKS.count; i++) {
     const el = document.createElement('span');
     el.className = 'magic-spark';
@@ -96,7 +144,9 @@ export function initMagicWand(button: HTMLElement): () => void {
     shown = on;
     gsap.to(wand, on ? { opacity: 1, scale: 1, duration: 0.2, ease: 'power2.out' } : { opacity: 0, scale: 0.85, duration: 0.15, ease: 'power1.in' });
   };
-  const place = (e: PointerEvent) => gsap.set(wand, { x: e.clientX - wand.offsetWidth * WAND.tip.x, y: e.clientY - wand.offsetHeight * WAND.tip.y });
+  const place = (e: PointerEvent) => {
+    gsap.set(wand, { x: e.clientX - wand.offsetWidth * WAND.tip.x, y: e.clientY - wand.offsetHeight * WAND.tip.y });
+  };
 
   const onMove = (e: PointerEvent) => {
     if (!ready || e.pointerType === 'touch') return;

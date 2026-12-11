@@ -12,12 +12,24 @@ export type Outfit = (typeof OUTFITS)[number];
 /** The outfit after this one, round and round. Pure, for tests. */
 export const nextOutfit = (o: Outfit): Outfit => OUTFITS[(OUTFITS.indexOf(o) + 1) % OUTFITS.length];
 
-/** Where each puff cloud settles, as fractions of the figure's box from its centre: a tight, overlapping cover of
- *  the whole tall figure, head to feet and sleeve to sleeve. */
-export const PUFF_LAYOUT: [number, number][] = [
-  [0, 0], [0, -0.43], [-0.24, -0.3], [0.24, -0.3], [-0.28, -0.08], [0.28, -0.08],
-  [0, 0.2], [-0.24, 0.16], [0.24, 0.16], [-0.18, 0.38], [0.18, 0.38], [0, -0.18],
+/** Where each puff cloud settles, as fractions of the figure's box from its centre, and how wide it is (a share of
+ *  the figure's width). The big ones overlap into a cover of the whole tall figure, head to feet and sleeve to sleeve;
+ *  the small ones stack on top of them round the edges and over the joins, so the puff reads as a heap of clouds,
+ *  large and small (Ed, round 17: the new curled hero clouds, more of them, all sizes). */
+export const PUFF_LAYOUT: [number, number, number][] = [
+  // the big cover
+  [0, 0, 0.95], [0, -0.4, 0.9], [-0.22, -0.24, 0.85], [0.22, -0.24, 0.85], [-0.26, 0.02, 0.85], [0.26, 0.02, 0.85],
+  [0, 0.22, 0.9], [-0.2, 0.36, 0.8], [0.2, 0.36, 0.8], [0, -0.16, 0.85],
+  // mid-sized, over the joins
+  [-0.34, -0.38, 0.55], [0.34, -0.36, 0.55], [-0.4, 0.18, 0.55], [0.4, 0.16, 0.55], [0, 0.45, 0.6], [0, -0.5, 0.55],
+  // small ones on top, round the rim
+  [-0.46, -0.12, 0.34], [0.46, -0.1, 0.34], [-0.3, -0.52, 0.3], [0.3, -0.5, 0.32], [-0.36, 0.46, 0.32], [0.36, 0.46, 0.34],
+  [-0.1, 0.08, 0.3], [0.12, -0.3, 0.28], [0.06, 0.3, 0.3], [-0.14, -0.44, 0.26],
 ];
+/** The clouds the puff uses, in order (the curled hero set, public/hero/cloud-x*.webp); repeated round the layout. */
+export const PUFF_CLOUDS = ['x11', 'x6', 'x3', 'x2', 'x13', 'x1', 'x10', 'x9', 'x12'];
+/** Seconds between one cloud bursting out and the next. */
+export const PUFF_STAGGER = 0.008;
 /** Seconds into the puff: when the outfit changes (every cloud is in place) and when the clouds start to clear. */
 export const PUFF_SWAP = 0.52;
 export const PUFF_CLEAR = 0.62;
@@ -60,14 +72,17 @@ export function initOutfitSwap(button: HTMLButtonElement): () => void {
         .to(mist, { opacity: 0, scale: 1.15, duration: 0.6, ease: 'power1.in' }, PUFF_CLEAR + 0.12);
     }
     clouds.forEach((c, i) => {
-      const [px, py] = PUFF_LAYOUT[i % PUFF_LAYOUT.length];
+      const [px, py, size] = PUFF_LAYOUT[i % PUFF_LAYOUT.length];
       const x = px * w, y = py * h, flip = i % 2 ? -1 : 1;
+      c.style.width = `${size * 100}%`;
+      // every other cloud faces the other way, so the tails don't all trail left
+      c.style.scale = flip < 0 ? '-1 1' : '';
       // each billow bursts out already solid (opaque within 0.06s), so he is never seen through a half-formed cloud
       tl.fromTo(c,
         { xPercent: -50, yPercent: -50, x: x * 0.35, y: y * 0.35, scale: 0.5, rotation: flip * 12 },
-        { x, y, scale: 1, rotation: 0, duration: 0.3, ease: 'power3.out' }, i * 0.01)
-        .fromTo(c, { opacity: 0 }, { opacity: 1, duration: 0.06, ease: 'none' }, i * 0.01)
-        .to(c, { x: x * 1.8 + flip * w * 0.05, y: y * 1.5 - h * 0.05, scale: 1.25, opacity: 0, duration: 0.8, ease: 'power1.in' }, PUFF_CLEAR + i * 0.02);
+        { x, y, scale: 1, rotation: 0, duration: 0.3, ease: 'power3.out' }, i * PUFF_STAGGER)
+        .fromTo(c, { opacity: 0 }, { opacity: 1, duration: 0.06, ease: 'none' }, i * PUFF_STAGGER)
+        .to(c, { x: x * 1.8 + flip * w * 0.05, y: y * 1.5 - h * 0.05, scale: 1.25, opacity: 0, duration: 0.8, ease: 'power1.in' }, PUFF_CLEAR + (i % 10) * 0.02);
     });
     // fully covered: he steps out of sight, changes under the cloud (the cover holds until the new painting is
     // decoded), and only reappears as the billows thin away, so he is never glimpsed through them

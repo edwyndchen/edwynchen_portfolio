@@ -68,6 +68,37 @@ const headerAnatomy = block({
   schema: { caption: fields.text({ label: 'Caption (optional)' }) },
 });
 
+const quickForm = block({
+  label: 'Form guide: quick form tooltip',
+  description: 'The first runner row with the quick form tooltip popping up over its ticks and crosses.',
+  schema: { caption: fields.text({ label: 'Caption (optional)' }) },
+});
+const bookieRefresh = block({
+  label: 'Form index: offer refresh animation',
+  description: 'A phone pulling the form index down to refresh, with a different bookie offer each time.',
+  schema: { caption: fields.text({ label: 'Caption (optional)' }) },
+});
+const phoneShots = block({
+  label: 'Phone screens',
+  description: 'One or two still screens in phone frames, side by side.',
+  schema: {
+    shots: fields.array(
+      fields.object({
+        src: fields.image({ label: 'Screen (720 x 1560)', directory: 'public/images/case-studies', publicPath: '/images/case-studies/' }),
+        alt: fields.text({ label: 'Alt text' }),
+        label: fields.text({ label: 'Label above the phone (optional)' }),
+        chrome: fields.select({
+          label: 'Bottom bar',
+          options: [{ label: 'Safari toolbar (mobile web)', value: 'safari' }, { label: 'Home indicator only (app)', value: 'app' }],
+          defaultValue: 'safari',
+        }),
+      }),
+      { label: 'Screens', itemLabel: (p) => p.fields.label.value || p.fields.alt.value || 'Screen' },
+    ),
+    caption: fields.text({ label: 'Caption (optional)' }),
+  },
+});
+
 export default config({
   storage: { kind: 'local' },
   ui: { brand: { name: 'Edwyn Chen portfolio' } },
@@ -171,7 +202,7 @@ export default config({
               schema: { alt: fields.text({ label: 'Alt text', validation: { length: { min: 1 } } }) },
             },
           },
-          components: { sectionImage, gallery, beforeAfter, jargonDecoder, indexPhone, headerAnatomy },
+          components: { sectionImage, gallery, beforeAfter, jargonDecoder, indexPhone, headerAnatomy, quickForm, phoneShots, bookieRefresh },
         }),
       },
     }),

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { webpSize } from '../lib/image-size';
+import { PUFF_LAYOUT, PUFF_CLOUDS } from '../scripts/outfit-swap';
 
 // read every painting's real pixel size at build, so swapping a file never leaves stale width/height
 const size = (src: string) => webpSize(readFileSync(join(process.cwd(), 'public', src)));
@@ -50,7 +51,7 @@ const wallR = size(WALL_R);
             </span>
             <div class="about__puff" aria-hidden="true" data-puff>
               <span class="about__mist" data-puff-mist></span>
-              {['v5', 's1', 'v6', 'n3', 'v7', 's2', 'v8', 'n5', 's3', 'n2', 's4', 'n6'].map((c) => <img src={`/hero/cloud-${c}.webp`} alt="" loading="lazy" decoding="async" />)}
+              {PUFF_LAYOUT.map((_, i) => <img src={`/hero/cloud-${PUFF_CLOUDS[i % PUFF_CLOUDS.length]}.webp`} alt="" loading="lazy" decoding="async" />)}
             </div>
           </div>
         </button>
@@ -178,6 +179,8 @@ const wallR = size(WALL_R);
   :global(html.motion-paused) .about__hint-hand { animation: none; }
   /* the painted ruyi wand (magic-wand.ts) takes over from the cursor once its painting has loaded */
   .about__swap.has-wand { cursor: none; }
+  :global(.magic-ring) { position: fixed; left: 0; top: 0; z-index: 61; pointer-events: none; border-radius: 50%; border: 2px solid rgb(83 83 196 / 0.7); box-shadow: inset 0 0 12px rgb(169 184 230 / 0.8); will-change: transform, opacity; }
+  :global(.magic-mote) { position: fixed; left: 0; top: 0; z-index: 61; pointer-events: none; border-radius: 50%; background: radial-gradient(closest-side, #fff, #8f9ae0); will-change: transform, opacity; }
   :global(.magic-spark) { position: fixed; left: 0; top: 0; z-index: 61; pointer-events: none; will-change: transform, opacity; }
   :global(.magic-wand) { position: fixed; left: 0; top: 0; z-index: 60; width: 120px; height: auto; pointer-events: none; opacity: 0; will-change: transform; }
   .about__swap:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 8px; }

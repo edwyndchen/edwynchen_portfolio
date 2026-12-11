@@ -1,0 +1,68 @@
+---
+// Decision 3: the first runner row of the form guide, with the quick form tooltip popping up over its ticks and crosses,
+// the way it does when you hover them. It loops while in view; hovering the ticks also shows it.
+// Used by the {% quickForm %} Markdoc tag.
+interface Props { caption?: string }
+const { caption } = Astro.props;
+const base = '/images/case-studies/form-guide-redesign';
+---
+<figure class="qf" data-qf>
+  <div class="qf__stage">
+    <span class="qf__tip is-on">
+      <img src={`${base}/tipbox-quickform.webp`} width="588" height="526" loading="lazy" decoding="async"
+        alt="Quick form tooltip. Ticks: Luckless Last Start, blocked for a run or raced wide last start. Track Specialist, high placings or wins at this track. Cross: Up In Class, this runner's last race was in a lower class." />
+    </span>
+    <img class="qf__table" src={`${base}/table-header.webp`} width="2402" height="288" loading="lazy" decoding="async"
+      alt="The form guide table header and first runner, Wyuna Star. Its quick form column shows two ticks and a cross." />
+    <span class="qf__ring" aria-hidden="true"></span>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-qf]').forEach((qf) => {
+    const tip = qf.querySelector<HTMLElement>('.qf__tip')!;
+    const ring = qf.querySelector<HTMLElement>('.qf__ring')!;
+    const show = (on: boolean) => { tip.classList.toggle('is-on', on); ring.classList.toggle('is-on', on); };
+    ring.addEventListener('mouseenter', () => { clearInterval(timer); show(true); });
+    ring.addEventListener('mouseleave', () => start());
+    if (reduce) return; // tooltip stays up
+    let on = true, timer: number | undefined;
+    const start = () => { clearInterval(timer); timer = window.setInterval(() => { on = !on; show(on); }, on ? 3200 : 1200); };
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting) { on = true; show(true); timer = window.setInterval(() => { on = !on; show(on); }, 2600); }
+    }, { threshold: 0.4 }).observe(qf);
+  });
+</script>
+
+<style>
+  .qf { margin: var(--space-xl) 0; container-type: inline-size; }
+  /* --tw: tooltip width; --cx: the middle of the three quick form icons, across the image */
+  .qf__stage { --tw: min(30cqi, 15rem); --cx: 74.6cqi; position: relative; padding-top: calc(var(--tw) * 526 / 588 + 22px - 100cqi * 288 / 2402 * 0.48); }
+  .qf img { margin: 0; border: 0; box-shadow: none; }
+  .qf .qf__table { display: block; width: 100%; height: auto; border: var(--rule-hair); background: #fff; }
+  .qf__tip {
+    position: absolute; left: calc(var(--cx) - var(--tw) / 2); width: var(--tw);
+    /* the arrow's tip lands just above the icons, which sit about 48% to 78% down the image */
+    bottom: calc(100cqi * 288 / 2402 * 0.52 + 9px);
+    z-index: 1; opacity: 0; transform: translateY(6px); transition: opacity 0.35s ease, transform 0.35s ease;
+    filter: drop-shadow(0 8px 18px rgb(27 28 26 / 0.18));
+  }
+  .qf__tip img { display: block; width: 100%; height: auto; border-radius: calc(var(--tw) * 0.03); }
+  .qf__tip::after {
+    content: ''; position: absolute; top: calc(100% - 1px); left: 50%; translate: -50% 0;
+    border: 9px solid transparent; border-top-color: #fff; border-bottom: 0;
+  }
+  .qf__tip.is-on { opacity: 1; transform: none; }
+  /* soft highlight round the ticks and crosses, as if the pointer is over them */
+  .qf__ring {
+    position: absolute; left: calc(var(--cx) - 4.6cqi); width: 9.2cqi; bottom: calc(100cqi * 288 / 2402 * 0.22);
+    height: calc(100cqi * 288 / 2402 * 0.3); border-radius: 999px; cursor: pointer;
+    background: rgb(83 83 196 / 0); transition: background 0.35s ease;
+  }
+  .qf__ring.is-on { background: rgb(83 83 196 / 0.1); }
+  .qf figcaption { margin-top: var(--space-s); font-size: var(--text-sm); color: var(--text-secondary); }
+  @media (prefers-reduced-motion: reduce) { .qf__tip, .qf__ring { transition: none; } }
+</style>

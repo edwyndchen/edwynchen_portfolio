@@ -18,12 +18,18 @@ export const ENERGY = {
   cup: 30,
 };
 
-/** How many face frames (public/about/face-1.webp ... face-12.webp, sleepiest first; art/round11/faces-build.mjs). */
-export const FRAMES = 12;
+/** The face paintings used, sleepiest first (public/about/face-N.webp; art/round11/faces-build.mjs). Faces 3 to 5 are
+ *  left out (Ed, round 17): their flat mouths and lowered brows read as cross, so the first coffee made him look mad.
+ *  Now every step from the drowsy smile up is a little brighter and more excited than the last. */
+export const FACES = [1, 2, 6, 7, 8, 9, 10, 11, 12];
+/** The drowsy frame (face 2): shown as he runs down, skipped as he perks up. */
+export const DROWSY = 1;
+/** How many face frames. */
+export const FRAMES = FACES.length;
 /** The share of the bar below which it turns red. */
 export const LOW = 0.25;
 /** Milliseconds between frames when the face catches up after a coffee: it steps through every frame in between. */
-export const FRAME_STEP = 110;
+export const FRAME_STEP = 190; // slow enough for each crossfade to land before the next starts (round 17)
 
 export const STATES = ['tired', 'okay', 'buzzing'] as const;
 export type State = (typeof STATES)[number];
@@ -108,7 +114,10 @@ export function initCoffee(root: HTMLElement): () => void {
   const follow = () => {
     const target = frameFor(energy);
     if (target === shown) { walk = 0; return; }
-    show(shown + Math.sign(target - shown));
+    // perking up, he skips the drowsy frame: from the yearning face straight to a bright one (Ed, round 17); it is only
+    // seen on the way down, as he nods off
+    const next = shown + Math.sign(target - shown);
+    show(next === DROWSY && target > DROWSY ? DROWSY + 1 : next);
     walk = window.setTimeout(follow, FRAME_STEP);
   };
   const render = () => {

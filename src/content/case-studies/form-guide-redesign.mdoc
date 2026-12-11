@@ -104,7 +104,7 @@ The "quick form" column shows each runner's good and bad signs as ticks and cros
 
 **The trade-off:** quick form was a new component our punters hadn't seen on Punters before, and new features don't get used just because they exist. That was a real adoption risk: people had to learn what the ticks and crosses meant before they'd trust them. So it needed some education alongside it, and the hover reason does part of that job on the page.
 
-{% sectionImage /%}
+{% quickForm caption="Hover the ticks and crosses for the reason behind each one." /%}
 
 ### 4. Put Punters' own voice front and centre
 
@@ -112,7 +112,7 @@ Punters' race analysis and expert tips now open in a modal right on the race, wi
 
 **The trade-off:** a modal is one more tap than having it all on the page, but putting it inline would have pushed the runner table down, and the table is what people come for. The modal keeps the table first and the analysis one tap away.
 
-{% sectionImage /%}
+{% phoneShots shots=[{src: "/images/case-studies/form-guide-redesign/tips-analysis.webp", alt: "The Tips and Analysis modal on mobile: James Lamb's race analysis, then the tips, with Wyuna Star tipped as the value pick."}] caption="Tips and Analysis opens over the race, so the runner table stays put underneath." /%}
 
 ### 5. Make the index something you can triage
 
@@ -128,13 +128,15 @@ Partner links (the buttons that send people to bookmaker sites, which earn Punte
 
 On the index, the Top Bookmakers stacker did its share too. It used to sit under a block of text on mobile, where hardly anyone saw it. Now it sits near the top of the page as a compact row of bookie logos.
 
+The offer card under the logos changes on every refresh. The first spot goes to the partner paying the most, so their offer shows about a third of the time, and the rest share the other two thirds. That kept our biggest partner happy, and it means punters see a different bookie's deal most visits. Anyone who wants more can tap See Offers.
+
+{% bookieRefresh caption="Pull to refresh and the offer under the logos changes. The top-paying partner comes up about a third of the time." /%}
+
 Click-throughs to partner sites went up 44%, with the biggest jump on mobile.
 
 **The trade-off:** with the slots fixed, styling was the only lever. Push too hard and the buttons read as ads, which costs the trust the whole product runs on. But the offers matter to punters too: a good bookie deal is real value, and they only get it if they see it. So I aimed for clear and pressable, not loud.
 
 I'll be upfront about one tension: I care a lot about accessibility, and these are gambling links. The way I see it, Punters' users are already choosing a bookie. Making the offers clear, with responsible gambling messaging on every page, is better for them than making them hard to read.
-
-{% sectionImage /%}
 
 ### 7. Let people try the premium tools before asking them to pay
 
@@ -150,7 +152,7 @@ Every screen was designed for web, mobile web, iOS and Android, each with its ow
 
 **The trade-off:** one consistent design versus each platform's own habits. We kept the structure the same everywhere and let the details follow iOS and Android conventions. Dropping partner links from the apps also meant giving up that revenue there.
 
-{% sectionImage /%}
+{% phoneShots shots=[{src: "/images/case-studies/form-guide-redesign/platform-web.webp", alt: "The form guide on mobile web, with Analysis and Tips, Top Bookies and a Bookie Offers button under the race details.", label: "Mobile web", chrome: "app"}, {src: "/images/case-studies/form-guide-redesign/platform-ios.webp", alt: "The same race in the iOS app. The layout matches, without the breadcrumbs, the banner ad or the Bookie Offers button, and the odds sit as a price beside the bookie logo rather than in a button.", label: "iOS app", chrome: "app"}] caption="Same race, same structure. The app leaves out Bookie Offers to follow Apple's gambling rules." /%}
 
 ## Launch, and the One Thing We Got Wrong
 

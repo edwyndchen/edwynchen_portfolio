@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Contact from '../components/Contact.astro';
 import { site } from '../data/site';
-import { LINES, ENERGY, FRAMES, LOW, stateFor, frameFor } from '../scripts/coffee';
+import { LINES, ENERGY, FRAMES, FACES, LOW, stateFor, frameFor } from '../scripts/coffee';
 import ProvenResults from '../components/ProvenResults.astro';
 import CoffeeCup from '../components/CoffeeCup.astro';
 import EYE_SHAPES from '../data/eyes.json';
@@ -73,7 +73,7 @@ const startFrame = frameFor(ENERGY.start);
       <div class="coffee__stage">
       <button class="coffee__face" type="button" data-coffee data-coffee-face aria-label="Give Ed a coffee">
         {Array.from({ length: FRAMES }, (_, i) => (
-          <img class:list={['coffee__img', { 'is-on': i === startFrame }]} data-frame={i} src={`/about/face-${i + 1}.webp`}
+          <img class:list={['coffee__img', { 'is-on': i === startFrame }]} data-frame={i} src={`/about/face-${FACES[i]}.webp`}
             alt="" width="800" height="800" loading={i === startFrame ? 'eager' : 'lazy'} decoding="async" />
         ))}
         {/* out of energy, his eyes follow the mouse: the face without irises, and the irises drawn over it, each
@@ -205,8 +205,9 @@ const startFrame = frameFor(ENERGY.start);
     border: var(--rule); outline: 1px solid var(--border-default); outline-offset: -8px; background: #fff; box-shadow: var(--shadow-sm); /* pure white behind his face (Ed) */
   }
   /* each frame crossfades into the next; the old one fades out a touch slower so there's never a gap (round 11b) */
-  .coffee__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease-in; }
-  .coffee__img.is-on { transition: opacity 0.28s ease-out; }
+  /* a true crossfade (round 17): the old face fades out at the same pace the new one fades in, so no frame flashes */
+  .coffee__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.32s ease-in-out; }
+  .coffee__img.is-on { transition: opacity 0.32s ease-in-out; }
   .coffee__img.is-on { opacity: 1; }
   /* the drawn-eyes face: the painting and the irises' svg stacked, the svg in the painting's own 800px units */
   .coffee__eyes img, .coffee__eyes svg { position: absolute; inset: 0; width: 100%; height: 100%; }

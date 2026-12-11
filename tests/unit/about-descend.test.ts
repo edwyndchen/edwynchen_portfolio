@@ -69,7 +69,7 @@ describe('fabric wind', () => {
 });
 
 import { existsSync } from 'node:fs';
-import { nextOutfit, PUFF_LAYOUT, PUFF_SWAP, PUFF_CLEAR, PUFF_REVEAL } from '../../src/scripts/outfit-swap';
+import { nextOutfit, PUFF_LAYOUT, PUFF_SWAP, PUFF_CLEAR, PUFF_REVEAL, PUFF_STAGGER } from '../../src/scripts/outfit-swap';
 import { OUTFIT_MAP } from '../../src/scripts/fabric-wind';
 describe('costume change', () => {
   it('goes hanfu, Pig, Aquarius and round again', () => {
@@ -78,7 +78,7 @@ describe('costume change', () => {
     expect(nextOutfit('water')).toBe('hanfu');
   });
   it('changes clothes only once every cloud has landed, and before any start to clear', () => {
-    const lastLands = (PUFF_LAYOUT.length - 1) * 0.01 + 0.3;
+    const lastLands = (PUFF_LAYOUT.length - 1) * PUFF_STAGGER + 0.3;
     expect(PUFF_SWAP).toBeGreaterThanOrEqual(lastLands);
     expect(PUFF_CLEAR).toBeGreaterThan(PUFF_SWAP);
   });
