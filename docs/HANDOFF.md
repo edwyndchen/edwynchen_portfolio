@@ -96,6 +96,7 @@ Committed up to the latest commit on `main` (unit 66, e2e 160 passing, 18 skippe
 - Footer: no social links (Contact has them); the seal ends the copyright line, far right, travelling with Back to top when it wraps.
 - Contact brush swings in and settles as it appears, like the seal.
 - Case studies: "The finished work" carousel between the blue band and the story (Keystatic field `finals`, Finished work; placeholders until filled).
+- Galleries: click any image to open a full-screen viewer; click again to zoom to full size, then drag or scroll to look around. Arrow keys step through, Esc closes. Applies to every gallery on the site (`Gallery.astro`).
 - Hero: we start high above the land. At the top of the page the layers behind the city stand well up and apart (`spreadPercent`, k 50; front layers dip only 30% as much), and as the scene reaches the top of the screen everything flattens close to the city's level (`collapsePercent`, c 3). The far range now moves with the rest (only its blank paper feathers); the Southern Cross has its own still layer in front of it. Clouds drift far slower the further back they are (`cloudDuration`); the back clouds are smaller, and the two flat band clouds (v1, v3) are swapped for swirly ones (r1, s2). Heading and tagline one size smaller; the name is set in Poppins SemiBold with 0.03em letter spacing, from the logo wordmark's family (`--font-wordmark`, loaded for its letters only). The scene is clipped at the sides only and has no background or mask, so layers that stand high at the top of the page rise past its top edge whole (no clipped clouds, no gradient on a peak, no line); its foot fades under an overlay (`::after`) and the copy sits above it. Only the far range has its own soft top. The Southern Cross is gone from the hero (Ed, round 9).
 - About: during the descent the ribbons stream behind his motion (a velocity bias on the wind filter, `DRAG.lift`), so they billow up as he floats down. Hanfu repainted with two ribbon ends, floating higher (`art/round9/hanfu-A1-updraft.png`, placed by `art/round9/hanfu-place.mjs`, which registers the body onto the old painting so the traced wind map still fits; old one kept as `art/round9/ed-porcelain-before.webp`). The wind maps now also ripple a thin band along the hanfu's sleeve ends and hem, and the water bearer's hem slightly (`EDGES` in `art/round3/wind-maps.mjs`).
 - Scroll pig: Ed switched to option 1, the crane-winged pig, 30% smaller, always flying towards the land (each scene's `land` side in `SCENES`) (own flood-fill cutout `art/round9/pig-cut.mjs`, so the white wings stay solid); before that option 2, the pig riding a ruyi cloud (`public/scroll/pig.webp`; the old one is `art/round9/pig-old.webp`).
@@ -250,6 +251,14 @@ latency, plus GPU load that hurts weaker devices. Fixes:
 - Branding tab: new `branding` discipline. Mak Psychology (pages of Ed's brand guide PDF, `~/Downloads/Mak%20Psychology%20UsageGuide-compressed.pdf`, rendered with pymupdf; page 23 has Ed's phone number and is never used; cover from `art/round13/mak-cover.mjs`) and Red Panda Rhythm (logo files from the channel's Resources/logo, `art/round13/build-brand.mjs`). Both carry "Draft:" lines where only Ed knows the why.
 - Workshop is now AI work only: new dek, and two draft entries, Red Panda Rhythm (the AI process: niche scrape, mascot rounds, scenes and music) and Little Whisper (the local dictation app, from `UI UX Design/local-dictation/docs`).
 - Proven results: "Prototyping productivity up 500%" comes from EonX, which is now unpublished. Ed to decide whether to keep it.
+
+## Form guide case study polish (2026-12-13)
+
+- "Fixing the Page Punters Skipped" published in three commits: de1af73 (rounds 16 and 17), 07fab30 (racing terms in plain English, odds button before/after, decision 6 split) and 14735a3 (sharp 4x odds images with red up and green down trend arrows, matching web and iOS runner rows, revenue line in the overview, iOS Exposay row fixed).
+- The odds Before image is a vector rebuild in Figma of the old row, not a capture. Ed has not yet confirmed showing it.
+- Decision 7 trade-off added 2026-12-13 (not yet published). Open: the PDF deck is behind the site.
+- How to write and polish case studies (titles, figures, Figma export, publish routine) now lives in the `portfolio-case-study` skill (`~/.claude/skills/portfolio-case-study/SKILL.md`).
+- Never commit the unfinished `punters-homepage-redesign.mdoc`, its image folder or `top-bookmakers.webp`.
 
 ## Next steps
 
