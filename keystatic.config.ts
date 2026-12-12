@@ -73,6 +73,11 @@ const quickForm = block({
   description: 'The first runner row with the quick form tooltip popping up over its ticks and crosses.',
   schema: { caption: fields.text({ label: 'Caption (optional)' }) },
 });
+const oddsButtons = block({
+  label: 'Form guide: odds buttons before and after',
+  description: 'The old and new partner buttons side by side, with what changed under each.',
+  schema: { caption: fields.text({ label: 'Caption (optional)' }) },
+});
 const bookieRefresh = block({
   label: 'Form index: offer refresh animation',
   description: 'A phone pulling the form index down to refresh, with a different bookie offer each time.',
@@ -92,6 +97,8 @@ const phoneShots = block({
           options: [{ label: 'Safari toolbar (mobile web)', value: 'safari' }, { label: 'Home indicator only (app)', value: 'app' }],
           defaultValue: 'safari',
         }),
+        mark: fields.text({ label: 'Highlight box (optional): x y w h as % of the screen, e.g. "2 75 96 12"' }),
+        note: fields.text({ label: 'Note under the phone (optional)' }),
       }),
       { label: 'Screens', itemLabel: (p) => p.fields.label.value || p.fields.alt.value || 'Screen' },
     ),
@@ -202,7 +209,7 @@ export default config({
               schema: { alt: fields.text({ label: 'Alt text', validation: { length: { min: 1 } } }) },
             },
           },
-          components: { sectionImage, gallery, beforeAfter, jargonDecoder, indexPhone, headerAnatomy, quickForm, phoneShots, bookieRefresh },
+          components: { sectionImage, gallery, beforeAfter, jargonDecoder, indexPhone, headerAnatomy, quickForm, phoneShots, bookieRefresh, oddsButtons },
         }),
       },
     }),

@@ -3,7 +3,9 @@
 // with an optional label above each. Each phone keeps the bar Apple always shows at the bottom:
 // Safari's toolbar and the home indicator for web screens, the home indicator alone for the app.
 // Used by the {% phoneShots %} Markdoc tag.
-interface Shot { src: string; alt: string; label?: string; chrome?: 'safari' | 'app' }
+// Optional: `mark` draws a box on the screen ("x y w h" as percentages of the visible screen) and `note` is a short
+// line under the phone that explains what the box points at.
+interface Shot { src: string; alt: string; label?: string; chrome?: 'safari' | 'app'; mark?: string; note?: string }
 interface Props { shots: Shot[]; caption?: string }
 const { shots = [], caption } = Astro.props;
 ---
@@ -15,6 +17,7 @@ const { shots = [], caption } = Astro.props;
         <div class="ps__phone">
           <div class="ps__screen">
             <img src={s.src} alt={s.alt} loading="lazy" decoding="async" width="720" height="1560" />
+            {s.mark && (() => { const [x, y, w, h] = s.mark.split(/\s+/).map(Number); return <span class="ps__mark" style={`left:${x}%;top:${y}%;width:${w}%;height:${h}%`} aria-hidden="true"></span>; })()}
             <span class="ps__island" aria-hidden="true"></span>
             {s.chrome !== 'app' && (
               <div class="ps__toolbar" aria-hidden="true">
@@ -28,6 +31,7 @@ const { shots = [], caption } = Astro.props;
             <span class="ps__homebar" aria-hidden="true"></span>
           </div>
         </div>
+        {s.note && <p class="ps__note">{s.note}</p>}
       </div>
     ))}
   </div>
@@ -53,5 +57,7 @@ const { shots = [], caption } = Astro.props;
   .ps__toolbar svg { width: 7cqi; height: 7cqi; fill: none; stroke: #3c3c43; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .ps__toolbar svg.is-off { stroke: #c7c7cc; }
   .ps__homebar { position: absolute; left: 50%; bottom: 2cqi; translate: -50% 0; width: 36cqi; height: 1.4cqi; border-radius: 1cqi; background: #000; }
+  .ps__mark { position: absolute; border: 2px solid var(--cobalt); border-radius: 3cqi; box-shadow: 0 0 0 9999px rgb(27 28 26 / 0.12); pointer-events: none; }
+  .ps__note { width: var(--pw); margin: var(--space-s) 0 0; font-size: var(--text-sm); line-height: 1.5; color: var(--text-secondary); text-align: center; }
   .ps figcaption { margin-top: var(--space-m); font-size: var(--text-sm); color: var(--text-secondary); text-align: center; }
 </style>

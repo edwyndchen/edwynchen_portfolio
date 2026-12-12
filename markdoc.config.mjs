@@ -45,6 +45,11 @@ export default defineMarkdocConfig({
       selfClosing: true,
       attributes: { shots: { type: Array }, caption: { type: String } },
     },
+    oddsButtons: {
+      render: component('./src/components/OddsButtons.astro'),
+      selfClosing: true,
+      attributes: { caption: { type: String } },
+    },
     bookieRefresh: {
       render: component('./src/components/BookieRefresh.astro'),
       selfClosing: true,

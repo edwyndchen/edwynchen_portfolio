@@ -62,7 +62,7 @@ Punters makes money from ads and partner links, so when people bounce, the busin
 There was no single drop to point at. It was a steady decline, and the analytics showed people weren't engaging with the parts of the page that mattered most. When I dug in, four things stood out:
 
 - **You couldn't find a race.** The form index, the way in to every upcoming race, was one flat list. Today and later days, Australian and international, all mixed together. Heatmaps showed almost nobody scrolled below the fold, so most races never got seen.
-- **You couldn't read the form unless you already knew how.** Columns like "Last 10", "Flucs" and "Rating" had no explanation. Fine for a 20-year punter, a wall for anyone newer.
+- **You couldn't read the form unless you already knew how.** Columns like "Last 10" (its last ten finishes), "Flucs" (how its odds have moved) and "Rating" had no explanation. Fine for a 20-year punter, a wall for anyone newer.
 - **It didn't work the way punters expected.** Competitors had set the conventions for reading form, like a quick read of each runner's form, and we hadn't adopted them. People who moved between sites hit friction and confusion on ours.
 - **The site didn't look like one product.** Icons, colours and patterns changed page to page. For a brand selling itself as the trustworthy, independent voice, that chipped away at trust. A WAVE audit also turned up errors in colour contrast, alt text, page structure and missing labels.
 
@@ -76,7 +76,7 @@ The audit gave me one clear gap. Most competitors had a "fast form", a quick rea
 
 ### Then we tested the hunch with real punters
 
-I led the research, and worked with the team on a survey (200 responses) and 15 contextual interviews with premium and lite members. We watched 9 of them read form on mobile and 6 on desktop, weighted towards mobile because that's where most of our users were. Three findings shaped every decision after that:
+I led the research, and worked with the team on a survey (200 responses) and 15 contextual interviews with paying (premium) and free (lite) members. We watched 9 of them read form on mobile and 6 on desktop, weighted towards mobile because that's where most of our users were. Three findings shaped every decision after that:
 
 1. **Punters trust independent sources over bookmakers.** They came to us for an unbiased read. That meant our own content, race analysis, runner comments and expert tips, was the product, and it belonged in the form guide, not three clicks away.
 2. **Punters know their layouts cold.** Years of habit mean a "fresh" layout feels broken, not new. So I kept the familiar table and changed what sits around it.
@@ -88,7 +88,7 @@ I led the research, and worked with the team on a survey (200 responses) and 15 
 
 The safe redesign would have been a new layout. The research said that would backfire. So the runner table keeps the columns punters expect, and the work went into simplifying the page and grouping the data you'd expect to see together, so you can compare runners down a column without hunting.
 
-The new header pulls the race, the meeting picker, race details (track, distance, weather, prize money) and the tool tabs into one block, so you always know where you are.
+The new header pulls the race, the meeting picker (to jump to another track's races), race details (track, distance, weather, prize money) and the tool tabs into one block, so you always know where you are.
 
 {% headerAnatomy caption="The new header pulls everything about the race into one block above the table punters already know." /%}
 
@@ -100,7 +100,7 @@ Every confusing column got a small info icon with a plain-English definition: wh
 
 ### 3. Give punters the fast form they were getting elsewhere
 
-The "quick form" column shows each runner's good and bad signs as ticks and crosses: luckless last start, track specialist, up in class. Hover for the reason. It closes the gap the competitor audit found, using our own data.
+The "quick form" column shows each runner's good and bad signs as ticks and crosses: luckless last start (unlucky in its last race), track specialist (has won here before), up in class (facing tougher horses than last time). Hover for the reason. It closes the gap the competitor audit found, using our own data.
 
 **The trade-off:** quick form was a new component our punters hadn't seen on Punters before, and new features don't get used just because they exist. That was a real adoption risk: people had to learn what the ticks and crosses meant before they'd trust them. So it needed some education alongside it, and the hover reason does part of that job on the page.
 
@@ -116,43 +116,47 @@ Punters' race analysis and expert tips now open in a modal right on the race, wi
 
 ### 5. Make the index something you can triage
 
-The index went from one long list to a page you can cut down in two taps. Tabs split the days (yesterday, next to jump, today, upcoming days, futures). Toggles filter by racing code and by country. Each race button carries its status, time to jump, and badges for races with your blackbooked horses or live bookie offers, so the races worth your attention jump out.
+The index went from one long list to a page you can cut down in two taps. Tabs split the days: yesterday, next to jump (the races starting soonest), today, upcoming days and futures (big races weeks away). Toggles filter by race type (horses, greyhounds or harness) and by country. Each race button carries its status, time to jump (race start), and badges for races with your blackbooked horses (ones you've saved to follow) or live bookie offers, so the races worth your attention jump out.
 
 **The trade-off:** filters hide races by default, so anyone who liked seeing everything at once now has to tap. The race buttons also got bigger and easier to read and tap, which means fewer race columns fit on screen at once. We chose a page more people could use over one that packed more in. We opened on Next to Jump and Australia, because that's where most people start, and kept every other view two taps away.
 
 {% indexPhone caption="Two taps from the top of the page to the races you care about." /%}
 
-### 6. Make the partner buttons worth clicking, without moving them
+### 6. Make the odds buttons worth clicking, without moving them
 
 Partner links (the buttons that send people to bookmaker sites, which earn Punters referral revenue) only live in fixed ad slots. Those positions are set and can't move. So instead of fighting for new placements, I redesigned the buttons themselves. They got bigger, with colours that pass contrast checks, and a soft shadow so they look like something you can press, not part of a banner.
 
-On the index, the Top Bookmakers stacker did its share too. It used to sit under a block of text on mobile, where hardly anyone saw it. Now it sits near the top of the page as a compact row of bookie logos.
-
-The offer card under the logos changes on every refresh. The first spot goes to the partner paying the most, so their offer shows about a third of the time, and the rest share the other two thirds. That kept our biggest partner happy, and it means punters see a different bookie's deal most visits. Anyone who wants more can tap See Offers.
-
-{% bookieRefresh caption="Pull to refresh and the offer under the logos changes. The top-paying partner comes up about a third of the time." /%}
-
-Click-throughs to partner sites went up 44%, with the biggest jump on mobile.
+{% oddsButtons caption="The same odds column, old and new, at the same scale." /%}
 
 **The trade-off:** with the slots fixed, styling was the only lever. Push too hard and the buttons read as ads, which costs the trust the whole product runs on. But the offers matter to punters too: a good bookie deal is real value, and they only get it if they see it. So I aimed for clear and pressable, not loud.
 
 I'll be upfront about one tension: I care a lot about accessibility, and these are gambling links. The way I see it, Punters' users are already choosing a bookie. Making the offers clear, with responsible gambling messaging on every page, is better for them than making them hard to read.
 
-### 7. Let people try the premium tools before asking them to pay
+### 7. Move the bookie offers to where people actually look
+
+On the index, the Top Bookmakers stacker (a row of partner bookie logos with an offer underneath) had a different problem: hardly anyone saw it. On mobile it sat under a block of text. Now it sits near the top of the page as a compact row of logos.
+
+The offer card under the logos changes on every refresh. The first spot goes to the partner paying the most, so their offer shows about a third of the time, and the rest share the other two thirds. That kept our biggest partner happy, and it means punters see a different bookie's deal most visits. Anyone who wants more can tap See Offers.
+
+{% bookieRefresh caption="Pull to refresh and the offer under the logos changes. The top-paying partner comes up about a third of the time." /%}
+
+Together with the new odds buttons, this lifted click-throughs to partner sites by 44%, with the biggest jump on mobile.
+
+### 8. Let people try the premium tools before asking them to pay
 
 The first three races of each meeting were already free, but that wasn't obvious. The new index and form guide make it obvious, with a "punters+ unlocked" tag on those races, so anyone can try the premium tools on real races.
 
 For locked races, guests and lite members used to see greyed-out tabs. Now each locked tool shows a preview: an icon, a one-line description and a short animated clip of what it does. Every tool also got an explainer with a tutorial video. Given what we learned about loyalty, this mattered: the first visit is when people decide whether the tools are worth paying for.
 
-**The trade-off:** every free race gives away premium value, and there was a fair worry it would cut into subscriptions. There's a second risk: the free races aren't always strong fields, and a premium tool can look useless on a race with no standout runners. We accepted that. The free races are there for a trial, so people understand what the tools do and the value they add, and the bet was that people who'd tried them on a real race would be likelier to pay than people reading about them.
+**The trade-off:** every free race gives away premium value, and there was a fair worry it would cut into subscriptions. There's a second risk: the free races aren't always strong ones, and a premium tool can look useless on a race with no standout horses. We accepted that. The free races are there for a trial, so people understand what the tools do and the value they add, and the bet was that people who'd tried them on a real race would be likelier to pay than people reading about them.
 
-### 8. Design once, ship to four platforms
+### 9. Design once, ship to four platforms
 
-Every screen was designed for web, mobile web, iOS and Android, each with its own states (resulted, today, upcoming) and its own rules. The apps couldn't carry partner links under Apple and Google's gambling rules, so those flows were redesigned to work without them. All of it was built on the new [design system](/work/punters-design-system/), which is what made four platforms possible with two designers.
+Every screen was designed for web, mobile web, iOS and Android, each with its own states (finished, today, upcoming) and its own rules. The apps couldn't carry partner links under Apple and Google's gambling rules, so those flows were redesigned to work without them. All of it was built on the new [design system](/work/punters-design-system/), which is what made four platforms possible with two designers.
 
 **The trade-off:** one consistent design versus each platform's own habits. We kept the structure the same everywhere and let the details follow iOS and Android conventions. Dropping partner links from the apps also meant giving up that revenue there.
 
-{% phoneShots shots=[{src: "/images/case-studies/form-guide-redesign/platform-web.webp", alt: "The form guide on mobile web, with Analysis and Tips, Top Bookies and a Bookie Offers button under the race details.", label: "Mobile web", chrome: "app"}, {src: "/images/case-studies/form-guide-redesign/platform-ios.webp", alt: "The same race in the iOS app. The layout matches, without the breadcrumbs, the banner ad or the Bookie Offers button, and the odds sit as a price beside the bookie logo rather than in a button.", label: "iOS app", chrome: "app"}] caption="Same race, same structure. The app leaves out Bookie Offers to follow Apple's gambling rules." /%}
+{% phoneShots shots=[{src: "/images/case-studies/form-guide-redesign/platform-web.webp", alt: "The form guide on mobile web, with breadcrumbs, Analysis and Tips, Top Bookies and a Bookie Offers button under the race details. The first runner row is highlighted: its names are underlined links and its odds sit in a button.", label: "Mobile web", chrome: "app", mark: "1.5 86.4 97 11.6", note: "Runner, jockey and trainer names are links, and the odds are a button that opens the bookie."}, {src: "/images/case-studies/form-guide-redesign/platform-ios.webp", alt: "The same race in the iOS app, with the first runner row highlighted. The layout matches, without the breadcrumbs, the banner ad or the Bookie Offers button, and the odds sit as a price beside the bookie logo rather than in a button.", label: "iOS app", chrome: "app", mark: "1.5 75.2 97 12.6", note: "No links in the names, and the odds are just a price. Nothing sends you to a bookie."}] caption="Same race, same structure. The app leaves out Bookie Offers and every link to a bookie to follow Apple's gambling rules." /%}
 
 ## Launch, and the One Thing We Got Wrong
 

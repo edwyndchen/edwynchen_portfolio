@@ -6,7 +6,7 @@
 interface Props { caption?: string }
 const { caption } = Astro.props;
 const base = '/images/case-studies/form-guide-redesign';
-const steps = ['Form index', 'Day of the week', 'Racing code and International'];
+const steps = ['Form index', 'Day of the week', 'Race type and International'];
 ---
 <figure class="ip" data-ip>
   <div class="ip__head">
@@ -52,7 +52,7 @@ const steps = ['Form index', 'Day of the week', 'Racing code and International']
   const TODAY = { x: 213, y: 808 - 94 }, INTL = { x: 262, y: 908 - 94 };
   // when each step starts (ms); the loop restarts at LOOP
   const STEP_AT = [0, 3650, 5950], LOOP = 12000;
-  const LABELS = ['Form index', 'Day of the week', 'Racing code and International'];
+  const LABELS = ['Form index', 'Day of the week', 'Race type and International'];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   document.querySelectorAll<HTMLElement>('[data-ip]').forEach((ip) => {
