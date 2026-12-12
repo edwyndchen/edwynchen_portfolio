@@ -7,7 +7,7 @@ const base = '/images/case-studies/form-guide-redesign';
 const sides = [
   {
     label: 'Before',
-    src: 'odds-before.webp', w: 392, h: 250,
+    src: 'odds-before.webp', w: 784, h: 500,
     alt: 'The old odds column: a tiny TAB logo, a price trend line, the price as plain text and a small green Bet button on each row.',
     notes: [
       'A tiny logo, a trend line and the price as plain text, next to a small Bet box.',
@@ -17,14 +17,14 @@ const sides = [
   },
   {
     label: 'After',
-    src: 'odds-after.webp', w: 196, h: 480, ring: [91, 7],
-    alt: 'The new odds buttons: white raised buttons with the bookie logo and price together, one with a Favourite tag and one with a small red up arrow in the corner showing its odds have gone out.',
+    src: 'odds-after.webp', w: 448, h: 972, points: [{ x: 85.6, y: 7.4, label: 'Price up' }, { x: 85.6, y: 74, label: 'Price down' }],
+    alt: 'The new odds buttons: white raised buttons with the bookie logo and price together, with small trend arrows in the corner: a red up arrow where the odds have gone out, and a green down arrow on the favourite where they have come in.',
     notes: [
       'One button: logo and price together, so the whole thing is the target.',
       'Bigger, and raised with a soft shadow, so it looks like something you press.',
       'Dark text on white, which passes contrast checks.',
       'A Favourite tag on the runner most expected to win.',
-      'The small arrow in the corner (circled) shows which way the odds are moving. Red and pointing up means the price has gone out: the horse is now seen as less likely to win, so people may think twice before backing it.',
+      'The small arrow in the corner shows which way the odds are moving. Red and up means the price has gone out: the horse is now seen as less likely to win, so people may think twice before backing it. Green and down means the price has come in: the market rates its chances higher.',
     ],
   },
 ];
@@ -34,7 +34,7 @@ const sides = [
     {sides.map((s) => (
       <div class="ob__side">
         <p class="ob__label">{s.label}</p>
-        <div class="ob__shot"><span class="ob__img"><img src={`${base}/${s.src}`} width={s.w} height={s.h} style={`width:${s.w * 0.75}px`} alt={s.alt} loading="lazy" decoding="async" />{s.ring && <span class="ob__ring" style={`left:${s.ring[0]}%;top:${s.ring[1]}%`} aria-hidden="true"></span>}</span></div>
+        <div class="ob__shot"><span class="ob__img"><img src={`${base}/${s.src}`} width={s.w} height={s.h} style={`width:${s.w * 0.375}px`} alt={s.alt} loading="lazy" decoding="async" />{s.points && s.points.map((pt) => <span class="ob__point" style={`left:${pt.x}%;top:${pt.y}%`} aria-hidden="true"><svg viewBox="0 0 28 12"><path d="M27 6H3M8 1 2.5 6 8 11"/></svg>{pt.label}</span>)}</span></div>
         <ul class="ob__notes">{s.notes.map((n) => <li>{n}</li>)}</ul>
       </div>
     ))}
@@ -49,7 +49,8 @@ const sides = [
   .ob__label { margin: 0 0 var(--space-xs); font: 600 var(--text-sm)/1.3 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cobalt); }
   .ob__shot { display: grid; place-items: center; height: 25rem; padding: var(--space-s); background: #fff; border: 1px solid rgb(27 28 26 / 0.1); border-radius: 12px; }
   .ob__img { position: relative; display: block; max-width: 100%; }
-  .ob__ring { position: absolute; width: 1.75rem; height: 1.75rem; translate: -50% -50%; border: 2px solid var(--cobalt); border-radius: 50%; }
+  .ob__point { position: absolute; display: flex; align-items: center; gap: 0.3rem; translate: 0.85rem -50%; white-space: nowrap; font: 600 0.75rem/1 var(--font-body); color: var(--cobalt); }
+  .ob__point svg { width: 1.6rem; height: 0.7rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   /* reset the case study's image frame */
   .ob__shot img { display: block; height: auto; max-width: 100%; margin: 0; border: 0; box-shadow: none; border-radius: 0; }
   .ob__notes { margin: var(--space-s) 0 0; padding-left: 1.1em; font-size: var(--text-sm); line-height: 1.5; color: var(--text-secondary); }
