@@ -16,8 +16,8 @@
 
 ## Global Constraints
 
-- Project root: `/Users/ed/Claude/Cowork/UI UX Design/porcelain-portfolio/`. All paths below are relative to it unless absolute.
-- Never modify `UI UX Design/porcelain-experiment/` or `UI UX Design/Portfolio/`. Read only.
+- Project root: `/Users/ed/Claude/Cowork/UI UX Design/Portfolio/porcelain-portfolio/`. All paths below are relative to it unless absolute.
+- Never modify `UI UX Design/Portfolio/Archive/2026/porcelain-experiment/` or `UI UX Design/Portfolio/`. Read only.
 - Palette tokens (exact): `--porcelain #FBFAF7`, `--cobalt-ink #142B6F`, `--cobalt #1F3FA8`, `--cobalt-wash #A9B8E6`, `--wattle-gold #B8862B`, `--gold-text #8A6420`. No other colours in CSS except these tokens and transparency variants of them.
 - `--cobalt-wash` and `--wattle-gold` are decorative only, never used for text.
 - Gold covers no more than ~3% of any viewport.
@@ -274,7 +274,7 @@ Expected: completes with `✓ Completed`, `dist/` created.
 
 The Cowork workspace is itself a git repo. This project needs its own repo (Keystatic GitHub mode and Netlify deploy later). Append this line to `/Users/ed/Claude/Cowork/.gitignore`:
 ```
-UI UX Design/porcelain-portfolio/
+UI UX Design/Portfolio/porcelain-portfolio/
 ```
 Then in the project root:
 ```bash
@@ -2070,7 +2070,7 @@ Run: `npm run shots -- round-1` (increment N each round)
 
 ```
 You are a harsh senior design reviewer. Review the portfolio screenshots in
-/Users/ed/Claude/Cowork/UI UX Design/porcelain-portfolio/docs/review/round-N/
+/Users/ed/Claude/Cowork/UI UX Design/Portfolio/porcelain-portfolio/docs/review/round-N/
 (home and case study, desktop 1440 and mobile 375). Also read the spec at
 docs/2026-10-03-porcelain-portfolio-design.md and the source in src/.
 

@@ -1,0 +1,38 @@
+---
+// A short looping screen recording (mp4) with a caption. Plays muted while in view, with a pause button.
+// Respects reduced motion: it waits on its poster frame until the reader presses play.
+// The poster is the mp4's name with "-poster.webp" unless one is given. Used by the {% animation %} Markdoc tag.
+interface Props { src: string; alt: string; caption?: string; poster?: string; framed?: boolean }
+const { src, alt, caption, poster = src.replace(/\.mp4$/, '-poster.webp'), framed = true } = Astro.props;
+---
+<figure class:list={['anim', { 'anim--framed': framed }]} data-anim>
+  <div class="anim__stage">
+    <video src={src} poster={poster} muted loop playsinline preload="metadata" aria-label={alt} data-anim-video></video>
+    <button type="button" class="anim__toggle" data-anim-toggle aria-label="Pause animation">
+      <svg class="anim__icon anim__icon--pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+      <svg class="anim__icon anim__icon--play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+    </button>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .anim { margin: var(--space-xl) 0; }
+  .anim__stage { position: relative; }
+  .anim video { display: block; width: 100%; height: auto; }
+  .anim--framed .anim__stage { border: 1px solid rgb(27 28 26 / 0.12); border-radius: 10px; overflow: hidden; }
+  .anim figcaption { margin-top: var(--space-s); font-size: var(--text-sm); color: var(--text-secondary); }
+  .anim__toggle {
+    position: absolute; right: 12px; bottom: 12px; width: 40px; height: 40px; display: grid; place-items: center;
+    border: 0; border-radius: 50%; background: rgb(27 28 26 / 0.72); color: #fff; cursor: pointer;
+  }
+  .anim__toggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+  .anim__icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .anim__icon--play { fill: currentColor; }
+  .anim__toggle .anim__icon--play, .anim__toggle[data-paused] .anim__icon--pause { display: none; }
+  .anim__toggle[data-paused] .anim__icon--play { display: block; }
+</style>
+
+<script>
+  import '../scripts/anim';
+</script>

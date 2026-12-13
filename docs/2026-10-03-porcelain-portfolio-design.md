@@ -83,7 +83,7 @@ Chinese mountain ranges and rolling cloud scrolls, with just two Melbourne landm
 - **GSAP + ScrollTrigger** for hero and gentle scroll reveals.
 - **Accessibility:** WCAG 2.1 AA contrast, semantic landmarks, skip link, visible focus ring, keyboard nav, alt text enforced by CMS, reduced motion honoured.
 - **Hosting:** Netlify staging later (out of scope for this build). Keystatic runs in local mode now; GitHub mode is set up at deploy.
-- **Folder:** `UI UX Design/porcelain-portfolio/`.
+- **Folder:** `UI UX Design/Portfolio/porcelain-portfolio/`.
 
 ## 6. Image pipeline (Higgsfield)
 

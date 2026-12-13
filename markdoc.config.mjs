@@ -40,6 +40,11 @@ export default defineMarkdocConfig({
       selfClosing: true,
       attributes: { caption: { type: String } },
     },
+    animation: {
+      render: component('./src/components/Animation.astro'),
+      selfClosing: true,
+      attributes: { src: { type: String, required: true }, alt: { type: String }, caption: { type: String }, poster: { type: String }, framed: { type: Boolean } },
+    },
     phoneShots: {
       render: component('./src/components/PhoneShots.astro'),
       selfClosing: true,
@@ -59,6 +64,16 @@ export default defineMarkdocConfig({
       render: component('./src/components/HeaderAnatomy.astro'),
       selfClosing: true,
       attributes: { caption: { type: String } },
+    },
+    annotated: {
+      render: component('./src/components/Annotated.astro'),
+      selfClosing: true,
+      attributes: { image: { type: String }, width: { type: Number }, height: { type: Number }, alt: { type: String }, markers: { type: Array }, caption: { type: String } },
+    },
+    comparePair: {
+      render: component('./src/components/ComparePair.astro'),
+      selfClosing: true,
+      attributes: { sides: { type: Array }, layout: { type: String }, caption: { type: String } },
     },
   },
 });

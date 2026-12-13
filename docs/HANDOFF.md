@@ -15,7 +15,7 @@ Ed's new portfolio site. Chinese blue-and-white porcelain at first glance, Austr
 ## Run it
 
 ```bash
-cd "UI UX Design/porcelain-portfolio"
+cd "UI UX Design/Portfolio/porcelain-portfolio"
 npm run dev -- --port 4321 --ignore-lock
 ```
 

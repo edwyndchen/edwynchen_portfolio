@@ -83,6 +83,63 @@ const bookieRefresh = block({
   description: 'A phone pulling the form index down to refresh, with a different bookie offer each time.',
   schema: { caption: fields.text({ label: 'Caption (optional)' }) },
 });
+const animation = block({
+  label: 'Animation',
+  description: 'A short looping screen recording (mp4) that plays while in view, with a pause button. Put a matching -poster.webp next to it.',
+  schema: {
+    src: fields.text({ label: 'Video path (.mp4, under /images/case-studies/)' }),
+    alt: fields.text({ label: 'Alt text', description: 'What the animation shows, start to finish.' }),
+    caption: fields.text({ label: 'Caption (optional)' }),
+    framed: fields.checkbox({ label: 'Thin border around it', defaultValue: true }),
+  },
+});
+
+// Numbered markers on a screenshot with a key underneath, and two states side by side on white cards.
+// Rendered by Annotated.astro and ComparePair.astro. Style rules: Portfolio/Resources/diagram-style-guide.md.
+const annotated = block({
+  label: 'Annotated screenshot',
+  description: 'A screenshot with numbered markers and a key underneath (form guide style).',
+  schema: {
+    image: fields.text({ label: 'Image path (under /images/case-studies/)' }),
+    width: fields.integer({ label: 'Image width (px)' }),
+    height: fields.integer({ label: 'Image height (px)' }),
+    alt: fields.text({ label: 'Alt text' }),
+    markers: fields.array(
+      fields.object({
+        x: fields.number({ label: 'x (% from left, blank = left edge)' }),
+        y: fields.number({ label: 'y (% from top)' }),
+        title: fields.text({ label: 'Title' }),
+        body: fields.text({ label: 'Text' }),
+      }),
+      { label: 'Markers', itemLabel: (p) => p.fields.title.value || 'Marker' },
+    ),
+    caption: fields.text({ label: 'Caption (optional)' }),
+  },
+});
+const comparePair = block({
+  label: 'Compare two states',
+  description: 'Two images on white cards with a label above and notes under each (form guide style).',
+  schema: {
+    sides: fields.array(
+      fields.object({
+        label: fields.text({ label: 'Label' }),
+        image: fields.text({ label: 'Image path (under /images/case-studies/)' }),
+        width: fields.integer({ label: 'Image width (px)' }),
+        height: fields.integer({ label: 'Image height (px)' }),
+        alt: fields.text({ label: 'Alt text' }),
+        notes: fields.array(fields.text({ label: 'Note' }), { label: 'Notes', itemLabel: (p) => p.value || 'Note' }),
+        marks: fields.array(
+          fields.object({ box: fields.text({ label: 'Box: x y w h as % of the image' }), label: fields.text({ label: 'Label' }) }),
+          { label: 'Highlight boxes', itemLabel: (p) => p.fields.label.value || 'Box' },
+        ),
+      }),
+      { label: 'Sides', itemLabel: (p) => p.fields.label.value || 'Side' },
+    ),
+    layout: fields.select({ label: 'Layout', options: [{ label: 'Side by side', value: 'side' }, { label: 'Stacked', value: 'stack' }], defaultValue: 'side' }),
+    caption: fields.text({ label: 'Caption (optional)' }),
+  },
+});
+
 const phoneShots = block({
   label: 'Phone screens',
   description: 'One or two still screens in phone frames, side by side.',
@@ -214,7 +271,7 @@ export default config({
               schema: { alt: fields.text({ label: 'Alt text', validation: { length: { min: 1 } } }) },
             },
           },
-          components: { sectionImage, gallery, beforeAfter, jargonDecoder, indexPhone, headerAnatomy, quickForm, phoneShots, bookieRefresh, oddsButtons },
+          components: { sectionImage, gallery, beforeAfter, jargonDecoder, indexPhone, headerAnatomy, quickForm, phoneShots, bookieRefresh, oddsButtons, animation, annotated, comparePair },
         }),
       },
     }),

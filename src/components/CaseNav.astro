@@ -1,22 +1,49 @@
 ---
-interface Item { id: string; data: { title: string } }
+// "More case studies" at the foot of a case study: the other studies as cards in the same shape as the homepage work cards
+// (Plate: white body, cobalt rule, soft inner keyline; cover, label, title, outcome). Hover deepens the keyline, as on the homepage.
+import Plate from './Plate.astro';
+import { DISCIPLINE_LABEL } from '../lib/case-studies';
+interface Item { id: string; data: { title: string; cover?: string; coverAlt?: string; outcome?: string; discipline?: string } }
 interface Props { prev: Item; next: Item }
 const { prev, next } = Astro.props;
 // with only two studies in a tab, previous and next are the same one: show it once, as Next
-const both = prev.id !== next.id;
+const items = (prev.id !== next.id ? [['Previous', prev], ['Next', next]] : [['Next', next]]) as [string, Item][];
 ---
 <nav class="casenav wrap" aria-label="More work">
-  {both && <a href={`/work/${prev.id}/`} rel="prev"><span class="label">Previous</span><span>{prev.data.title}</span></a>}
-  <a href={`/work/${next.id}/`} rel="next"><span class="label">Next</span><span>{next.data.title}</span></a>
+  <p class="casenav__heading">More case studies</p>
+  <ul class="casenav__cards">
+    {items.map(([label, item]) => (
+      <li>
+        <Plate as="article" class="casenav__card">
+          {item.data.cover && (
+            <div class="casenav__media"><img src={item.data.cover} alt="" width="800" height="450" loading="lazy" decoding="async" /></div>
+          )}
+          <p class="label casenav__meta" data-dir={label}>{label}{item.data.discipline && DISCIPLINE_LABEL[item.data.discipline] ? ` · ${DISCIPLINE_LABEL[item.data.discipline]}` : ''}</p>
+          <h3><a href={`/work/${item.id}/`} rel={label === 'Previous' ? 'prev' : 'next'}>{item.data.title}</a></h3>
+          {item.data.outcome && <p class="casenav__outcome">{item.data.outcome}</p>}
+        </Plate>
+      </li>
+    ))}
+  </ul>
 </nav>
 
 <style>
-  .casenav { display: flex; justify-content: space-between; gap: var(--space-l); border-top: var(--rule); padding-block: var(--space-m) var(--space-2xl); margin-top: var(--space-2xl); }
-  .casenav a { display: grid; gap: 0.35rem; align-content: start; text-decoration: none; font-family: var(--font-display); font-weight: var(--fw-medium); font-size: var(--step-2); line-height: var(--lh-snug); min-height: 44px; color: var(--cobalt); }
-  .casenav a:hover { color: var(--action-primary-hover); }
-  .casenav a:hover > span:last-child, .casenav a:focus-visible > span:last-child { text-decoration: underline; text-decoration-thickness: 1px; }
-  .casenav .label { color: var(--text-secondary); }
-  .casenav a[rel='prev'] .label::before { content: '\2190\00a0'; }
-  .casenav a[rel='next'] .label::after { content: '\00a0\2192'; }
-  .casenav a[rel='next'] { text-align: right; margin-left: auto; }
+  .casenav { border-top: var(--rule); padding-block: var(--space-l) var(--space-2xl); margin-top: var(--space-2xl); }
+  .casenav__heading { margin: 0 0 var(--space-m); color: var(--text-secondary); font-size: var(--text-sm); letter-spacing: 0.04em; text-transform: uppercase; }
+  .casenav__cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-l) var(--space-xl); align-items: start; }
+  .casenav :global(.casenav__card) { position: relative; transition: outline-color var(--dur-med) var(--ease-standard); }
+  .casenav :global(.casenav__card:hover), .casenav :global(.casenav__card:focus-within) { outline-color: var(--cobalt); }
+  .casenav__media { overflow: hidden; margin-bottom: var(--space-m); }
+  .casenav__media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .casenav__meta { margin-bottom: 0; color: var(--text-secondary); }
+  .casenav__meta[data-dir='Previous']::before { content: '\2190\00a0'; }
+  .casenav__meta[data-dir='Next']::before { content: '\2192\00a0'; }
+  .casenav h3 { font-size: var(--fluid-display-md); margin: var(--space-xs) 0 var(--space-s); }
+  .casenav h3 a { color: var(--cobalt); text-decoration: none; }
+  .casenav h3 a::after { content: ''; position: absolute; inset: 0; }
+  .casenav :global(.casenav__card:hover) h3 a { color: var(--action-primary-hover); }
+  .casenav h3 a:focus-visible { text-decoration: underline; }
+  .casenav__outcome { margin: 0; max-width: 46ch; color: var(--text-secondary); }
+  @media (max-width: 40rem) { .casenav__cards { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .casenav :global(.casenav__card) { transition: none; } }
 </style>

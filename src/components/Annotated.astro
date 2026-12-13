@@ -1,0 +1,67 @@
+---
+// A screenshot with numbered markers and a key underneath. The general version of HeaderAnatomy (form guide), in the same style:
+// cobalt outline circles that light up one at a time with their key line while the figure is in view.
+// Markers sit at x/y (percent of the image). Leave x out to put a marker on the image's left edge, like the form guide header.
+// Style rules: Portfolio/Resources/diagram-style-guide.md. Used by the {% annotated %} Markdoc tag.
+interface Marker { x?: number; y: number; title: string; body?: string }
+interface Props { image: string; width: number; height: number; alt: string; markers: Marker[]; caption?: string }
+const { image, width, height, alt, markers = [], caption } = Astro.props;
+const edge = markers.some((m) => m.x === undefined || m.x === null);
+---
+<figure class:list={['an', { 'an--edge': edge }]} data-an>
+  <div class="an__stage">
+    <img src={image} width={width} height={height} loading="lazy" decoding="async" alt={alt} />
+    {markers.map((m, i) => <span class="an__dot" style={`--x:${m.x ?? 0}%;--y:${m.y}%`} aria-hidden="true">{i + 1}</span>)}
+  </div>
+  <ol class="an__key">
+    {markers.map((m) => <li><strong>{m.title}{m.body ? ':' : ''}</strong> {m.body}</li>)}
+  </ol>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-an]').forEach((an) => {
+    const dots = [...an.querySelectorAll('.an__dot')];
+    const keys = [...an.querySelectorAll('.an__key li')];
+    const light = (i: number) => {
+      dots.forEach((d, j) => d.classList.toggle('is-on', j === i));
+      keys.forEach((k, j) => k.classList.toggle('is-on', j === i));
+    };
+    let i = 0, timer: number | undefined;
+    keys.forEach((k, j) => k.addEventListener('mouseenter', () => { clearInterval(timer); light(j); }));
+    if (reduce) return;
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting) { light(i); timer = window.setInterval(() => { i = (i + 1) % dots.length; light(i); }, 2200); }
+    }, { threshold: 0.2 }).observe(an);
+  });
+</script>
+
+<style>
+  .an { margin: var(--space-xl) 0; }
+  .an__stage { position: relative; }
+  .an--edge .an__stage { margin-left: 16px; }
+  .an img { margin: 0; box-shadow: none; }
+  .an__stage img { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); background: #fff; }
+  .an__dot {
+    position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center; font: 700 0.875rem/1 var(--font-body); color: var(--cobalt);
+    background: var(--porcelain); border: 1.5px solid var(--cobalt); box-shadow: 0 2px 6px rgb(27 28 26 / 0.15);
+    transition: background 0.3s ease, color 0.3s ease, scale 0.3s ease;
+  }
+  .an__dot.is-on { background: var(--cobalt); color: var(--porcelain); scale: 1.12; }
+  .an__key { margin: var(--space-m) 0 0; padding: 0; list-style: none; counter-reset: k; display: grid; gap: var(--space-xs) var(--space-l); }
+  @media (min-width: 40rem) { .an__key { grid-template-columns: 1fr 1fr; } }
+  .an__key li { counter-increment: k; position: relative; padding-left: 2.25rem; font-size: var(--text-sm); color: var(--text-secondary); transition: color 0.3s ease; }
+  .an__key li::before {
+    content: counter(k); position: absolute; left: 0; top: 0.05em; width: 1.5rem; height: 1.5rem; border-radius: 50%;
+    display: grid; place-items: center; font: 700 0.75rem/1 var(--font-body); color: var(--cobalt); border: 1.5px solid var(--cobalt);
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  .an__key li.is-on { color: var(--ink); }
+  .an__key li.is-on::before { background: var(--cobalt); color: var(--porcelain); }
+  .an__key strong { color: var(--ink); }
+  .an figcaption { margin-top: var(--space-s); font-size: var(--text-sm); color: var(--text-secondary); }
+  @media (prefers-reduced-motion: reduce) { .an__dot, .an__key li, .an__key li::before { transition: none; } }
+</style>

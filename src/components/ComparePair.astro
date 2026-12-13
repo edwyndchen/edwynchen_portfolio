@@ -1,0 +1,52 @@
+---
+// Two states of the same thing, each on its own white card with an uppercase label above and a short "what's different" list
+// under it. The general version of OddsButtons (form guide). Images show whole, never cropped.
+// marks: highlight boxes, "x y w h" as percent of the image, with an optional label. layout "side" (default) puts the cards
+// next to each other; "stack" puts them one above the other, for wide crops.
+// Style rules: Portfolio/Resources/diagram-style-guide.md. Used by the {% comparePair %} Markdoc tag.
+interface Mark { box: string; label?: string }
+interface Side { label: string; image: string; width: number; height: number; alt: string; notes?: string[]; marks?: Mark[] }
+interface Props { sides: Side[]; layout?: 'side' | 'stack'; caption?: string }
+const { sides = [], layout = 'side', caption } = Astro.props;
+---
+<figure class:list={['cp', `cp--${layout}`]}>
+  <div class="cp__row">
+    {sides.map((s) => (
+      <div class="cp__side">
+        <p class="cp__label">{s.label}</p>
+        <div class="cp__card">
+          <span class="cp__img">
+            <img src={s.image} width={s.width} height={s.height} alt={s.alt} loading="lazy" decoding="async" />
+            {(s.marks || []).map((m) => {
+              const [x, y, w, h] = m.box.split(/\s+/).map(Number);
+              return <span class="cp__mark" style={`left:${x}%;top:${y}%;width:${w}%;height:${h}%`} aria-hidden="true">{m.label && <span class="cp__tag">{m.label}</span>}</span>;
+            })}
+          </span>
+        </div>
+        {s.notes && s.notes.length > 0 && <ul class="cp__notes">{s.notes.map((n) => <li>{n}</li>)}</ul>}
+      </div>
+    ))}
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .cp { margin: var(--space-xl) 0; container-type: inline-size; }
+  .cp__row { display: grid; gap: clamp(1rem, 4vw, 2.5rem); }
+  .cp--side .cp__row { grid-template-columns: 1fr 1fr; }
+  .cp__side { display: flex; flex-direction: column; min-width: 0; }
+  .cp__label { margin: 0 0 var(--space-xs); font: 600 var(--text-sm)/1.3 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cobalt); }
+  .cp__card { padding: var(--space-s); background: #fff; border: 1px solid rgb(27 28 26 / 0.1); border-radius: 12px; }
+  .cp__img { position: relative; display: block; }
+  /* reset the case study's image frame */
+  .cp__card img { display: block; width: 100%; height: auto; margin: 0; border: 0; box-shadow: none; border-radius: 0; }
+  .cp__mark { position: absolute; border: 2px solid var(--cobalt); border-radius: 6px; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.85); pointer-events: none; }
+  .cp__tag {
+    position: absolute; left: -2px; bottom: calc(100% + 4px); white-space: nowrap; padding: 0.2rem 0.45rem; border-radius: 4px;
+    font: 600 0.75rem/1.2 var(--font-body); color: var(--porcelain); background: var(--cobalt);
+  }
+  .cp__notes { margin: var(--space-s) 0 0; padding-left: 1.1em; font-size: var(--text-sm); line-height: 1.5; color: var(--text-secondary); }
+  .cp__notes li + li { margin-top: 0.35em; }
+  .cp figcaption { margin-top: var(--space-m); font-size: var(--text-sm); color: var(--text-secondary); text-align: center; }
+  @container (max-width: 30rem) { .cp--side .cp__row { grid-template-columns: 1fr; } }
+</style>
