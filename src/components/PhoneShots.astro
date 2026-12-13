@@ -5,7 +5,9 @@
 // Used by the {% phoneShots %} Markdoc tag.
 // Optional: `mark` draws a box on the screen ("x y w h" as percentages of the visible screen) and `note` is a short
 // line under the phone that explains what the box points at.
-interface Shot { src: string; alt: string; label?: string; chrome?: 'safari' | 'app'; mark?: string; note?: string }
+// Optional: `nav` adds the product's bottom nav bar ('web' or 'ios' artwork). It sits just above Safari's toolbar, or
+// at the very bottom above the home indicator when there's no toolbar. Leave it out for full-screen modals.
+interface Shot { src: string; alt: string; label?: string; chrome?: 'safari' | 'app'; mark?: string; note?: string; nav?: 'web' | 'ios' }
 interface Props { shots: Shot[]; caption?: string }
 const { shots = [], caption } = Astro.props;
 ---
@@ -17,6 +19,11 @@ const { shots = [], caption } = Astro.props;
         <div class="ps__phone">
           <div class="ps__screen">
             <img src={s.src} alt={s.alt} loading="lazy" decoding="async" width="720" height="1560" />
+            {s.nav && (
+              <div class:list={['ps__nav', s.chrome === 'app' ? 'ps__nav--app' : 'ps__nav--safari']} aria-hidden="true">
+                <img src={`/images/case-studies/form-guide-redesign/${s.nav}-botnav.webp`} alt="" loading="lazy" decoding="async" />
+              </div>
+            )}
             {s.mark && (() => { const [x, y, w, h] = s.mark.split(/\s+/).map(Number); return <span class="ps__mark" style={`left:${x}%;top:${y}%;width:${w}%;height:${h}%`} aria-hidden="true"></span>; })()}
             <span class="ps__island" aria-hidden="true"></span>
             {s.chrome !== 'app' && (
@@ -48,6 +55,11 @@ const { shots = [], caption } = Astro.props;
   .ps__screen { position: relative; aspect-ratio: 9 / 19.5; border-radius: calc(var(--pw) * 0.14); overflow: hidden; background: #fff; container-type: inline-size; }
   /* reset the case study's image frame */
   .ps__screen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; margin: 0; border: 0; box-shadow: none; border-radius: 0; }
+  /* the product's bottom nav: web sits on Safari's toolbar, iOS sits at the bottom with room for the home indicator */
+  .ps__nav { position: absolute; left: 0; right: 0; z-index: 1; background: #fff; }
+  .ps__nav img { position: static; height: auto; }
+  .ps__nav--safari { bottom: 21cqi; }
+  .ps__nav--app { bottom: 0; padding-bottom: 4.5cqi; }
   .ps__island { position: absolute; left: 50%; top: 2.4cqi; translate: -50% 0; width: 30cqi; height: 8.8cqi; border-radius: 9cqi; background: #000; }
   .ps__toolbar {
     position: absolute; inset: auto 0 0 0; height: 21cqi; padding: 2.4cqi 5cqi 0;
@@ -56,7 +68,7 @@ const { shots = [], caption } = Astro.props;
   }
   .ps__toolbar svg { width: 7cqi; height: 7cqi; fill: none; stroke: #3c3c43; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .ps__toolbar svg.is-off { stroke: #c7c7cc; }
-  .ps__homebar { position: absolute; left: 50%; bottom: 2cqi; translate: -50% 0; width: 36cqi; height: 1.4cqi; border-radius: 1cqi; background: #000; }
+  .ps__homebar { z-index: 2; position: absolute; left: 50%; bottom: 2cqi; translate: -50% 0; width: 36cqi; height: 1.4cqi; border-radius: 1cqi; background: #000; }
   .ps__mark { position: absolute; border: 2px solid var(--cobalt); border-radius: 3cqi; box-shadow: 0 0 0 9999px rgb(27 28 26 / 0.12); pointer-events: none; }
   .ps__note { width: var(--pw); margin: var(--space-s) 0 0; font-size: var(--text-sm); line-height: 1.5; color: var(--text-secondary); text-align: center; }
   .ps figcaption { margin-top: var(--space-m); font-size: var(--text-sm); color: var(--text-secondary); text-align: center; }

@@ -30,7 +30,11 @@ const steps = ['Form index', 'Day of the week', 'Race type and International'];
       <!-- Safari's status and address bar from the Figma screens, held still while the page scrolls under it,
            with the Dynamic Island on top -->
       <img class="ip__chrome" src={`${base}/index-chrome.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <!-- the status row on its own, so the address bar can slide up behind it when the page scrolls down -->
+      <img class="ip__status" src={`${base}/index-status.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <span class="ip__island" aria-hidden="true"></span>
+      <!-- Punters' bottom nav (News, Form, Tips, Results, Menu). On mobile web it slides away while you scroll down. -->
+      <img class="ip__botnav" src={`${base}/web-botnav.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <!-- Safari's bottom toolbar: back, forward, share, bookmarks, tabs, then the home indicator -->
       <div class="ip__toolbar" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg>
@@ -67,6 +71,8 @@ const steps = ['Form index', 'Day of the week', 'Race type and International'];
 
     const k = () => view.clientWidth / W; // frame units to pixels
     const scrollTo = (y: number, ms: number) => {
+      // scrolling down hides Safari's address bar and toolbar, and Punters' bottom nav, as on a real phone
+      ip.classList.toggle('is-scrolled', y > 0);
       track.style.transition = ms ? `transform ${ms}ms cubic-bezier(.45,.05,.25,1)` : 'none';
       track.style.transform = `translateY(${-y * k()}px)`;
     };
@@ -140,7 +146,9 @@ const steps = ['Form index', 'Day of the week', 'Race type and International'];
   .ip__phone { width: var(--pw); padding: 9px; border-radius: calc(var(--pw) * 0.17); background: #1b1c1a; box-shadow: inset 0 0 0 1.5px #6b6a66, 0 18px 40px rgb(27 28 26 / 0.18); }
   .ip__screen { position: relative; aspect-ratio: 9 / 19.5; border-radius: calc(var(--pw) * 0.14); overflow: hidden; background: #fff; container-type: inline-size; }
   /* the page area, below Safari's bar (94 of the screen's 360 units) */
-  .ip__view { position: absolute; inset: calc(100cqi * 94 / 360) 0 21cqi 0; overflow: hidden; }
+  .ip__view { position: absolute; inset: calc(100cqi * 94 / 360) 0 21cqi 0; overflow: hidden; transition: top 0.35s ease, bottom 0.35s ease; }
+  /* scrolled: the address bar slides up under the status row and the toolbar drops away, so the page gets the room */
+  .is-scrolled .ip__view { top: calc(100cqi * 45 / 360); bottom: 0; }
   .ip__track { position: relative; will-change: transform; }
   .ip__track img { display: block; width: 100%; height: auto; opacity: 0; transition: opacity 0.4s ease; }
   .ip__track img + img { position: absolute; top: 0; left: 0; }
@@ -153,17 +161,23 @@ const steps = ['Form index', 'Day of the week', 'Race type and International'];
   @keyframes ip-tap { 0% { opacity: 0; transform: scale(1.4); } 35% { opacity: 1; transform: scale(0.85); } 60% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
 
   /* Safari's bar from the screens, fixed at the top; the Dynamic Island sits over its status row */
-  .ip__chrome { position: absolute; inset: 0 0 auto 0; width: 100%; height: auto; z-index: 1; }
-  .ip__island { position: absolute; left: 50%; top: 2.4cqi; translate: -50% 0; z-index: 2; width: 30cqi; height: 8.8cqi; border-radius: 9cqi; background: #000; }
+  .ip__chrome { position: absolute; inset: 0 0 auto 0; width: 100%; height: auto; z-index: 1; transition: transform 0.35s ease; }
+  .is-scrolled .ip__chrome { transform: translateY(-52.2%); }
+  .ip__status { position: absolute; inset: 0 0 auto 0; width: 100%; height: auto; z-index: 2; }
+  .ip__island { position: absolute; left: 50%; top: 2.4cqi; translate: -50% 0; z-index: 3; width: 30cqi; height: 8.8cqi; border-radius: 9cqi; background: #000; }
+  /* Punters' bottom nav, just above Safari's toolbar; it slides down behind the toolbar on scroll */
+  .ip__botnav { position: absolute; left: 0; right: 0; bottom: 21cqi; width: 100%; height: auto; z-index: 1; transition: transform 0.35s ease, opacity 0.35s ease; }
+  .is-scrolled .ip__botnav { transform: translateY(100%); opacity: 0; }
   .ip__toolbar {
-    position: absolute; inset: auto 0 0 0; height: 21cqi; z-index: 1; padding: 2.4cqi 5cqi 0;
+    position: absolute; inset: auto 0 0 0; height: 21cqi; z-index: 1; padding: 2.4cqi 5cqi 0; transition: transform 0.35s ease;
     display: flex; justify-content: space-between; align-items: flex-start;
     background: rgb(249 249 249 / 0.96); border-top: 0.5px solid rgb(0 0 0 / 0.15);
   }
+  .is-scrolled .ip__toolbar { transform: translateY(100%); }
   .ip__toolbar svg { width: 7cqi; height: 7cqi; fill: none; stroke: #3c3c43; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .ip__toolbar svg.is-off { stroke: #c7c7cc; }
-  .ip__homebar { position: absolute; left: 50%; bottom: 2cqi; translate: -50% 0; z-index: 2; width: 36cqi; height: 1.4cqi; border-radius: 1cqi; background: #000; }
+  .ip__homebar { position: absolute; left: 50%; bottom: 2cqi; translate: -50% 0; z-index: 3; width: 36cqi; height: 1.4cqi; border-radius: 1cqi; background: #000; }
 
   .ip figcaption { width: min(100%, 36rem); margin-top: var(--space-m); text-align: center; font-size: var(--text-sm); color: var(--text-secondary); }
-  @media (prefers-reduced-motion: reduce) { .ip__track, .ip__track img, .ip__progress span { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .ip__track, .ip__track img, .ip__progress span, .ip__botnav, .ip__view, .ip__chrome, .ip__toolbar { transition: none !important; } }
 </style>

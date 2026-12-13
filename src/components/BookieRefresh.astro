@@ -23,6 +23,8 @@ const offers = [
       </div>
       <img class="br__chrome" src={`${base}/index-chrome.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <span class="br__island" aria-hidden="true"></span>
+      <!-- Punters' bottom nav: showing, as the page is at the top -->
+      <img class="br__botnav" src={`${base}/web-botnav.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <div class="br__toolbar" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg>
         <svg viewBox="0 0 24 24" class="is-off"><path d="m9 4 8 8-8 8"/></svg>
@@ -90,6 +92,7 @@ const offers = [
   .br.is-pull .br__finger { transform: translateY(18cqi); }
   .br__chrome { position: absolute; inset: 0 0 auto 0; width: 100%; height: auto; z-index: 1; }
   .br__island { position: absolute; left: 50%; top: 2.4cqi; translate: -50% 0; z-index: 2; width: 30cqi; height: 8.8cqi; border-radius: 9cqi; background: #000; }
+  .br__botnav { position: absolute; left: 0; right: 0; bottom: 21cqi; width: 100%; height: auto; margin: 0; border: 0; box-shadow: none; z-index: 1; }
   .br__toolbar {
     position: absolute; inset: auto 0 0 0; height: 21cqi; z-index: 1; padding: 2.4cqi 5cqi 0;
     display: flex; justify-content: space-between; align-items: flex-start;

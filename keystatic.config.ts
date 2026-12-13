@@ -97,6 +97,11 @@ const phoneShots = block({
           options: [{ label: 'Safari toolbar (mobile web)', value: 'safari' }, { label: 'Home indicator only (app)', value: 'app' }],
           defaultValue: 'safari',
         }),
+        nav: fields.select({
+          label: 'Punters bottom nav',
+          options: [{ label: 'None (full-screen modal)', value: '' }, { label: 'Mobile web', value: 'web' }, { label: 'iOS app', value: 'ios' }],
+          defaultValue: '',
+        }),
         mark: fields.text({ label: 'Highlight box (optional): x y w h as % of the screen, e.g. "2 75 96 12"' }),
         note: fields.text({ label: 'Note under the phone (optional)' }),
       }),
