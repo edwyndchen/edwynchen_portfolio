@@ -215,6 +215,12 @@ export default config({
           publicPath: '/images/case-studies/',
         }),
         coverAlt: text('Cover alt text', 'Describe the image for screen readers. Required when a cover is set.'),
+        hoverImage: fields.image({
+          label: 'Hover image',
+          description: 'Shown on the home page card when the pointer is over it. Only used when there is no before and after pair.',
+          directory: 'public/images/case-studies',
+          publicPath: '/images/case-studies/',
+        }),
         hero: fields.image({
           label: 'Hero image',
           description: 'Full-width image at the top of the case study. Falls back to the cover art when empty.',

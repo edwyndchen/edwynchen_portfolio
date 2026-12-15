@@ -22,6 +22,7 @@ const caseStudies = defineCollection({
       tags: z.string().default(''),
       context: z.string().default(''),
       cover: z.string().nullish(),
+      hoverImage: z.string().nullish(),
       coverAlt: z.string().default(''),
       hero: z.string().nullish(),
       heroAlt: z.string().default(''),

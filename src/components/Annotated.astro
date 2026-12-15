@@ -23,6 +23,9 @@ const n = markers.length;
           <button type="button" class="an__dot" style={`--x:${x}%;--y:${m.y}%`} data-an-dot={i}
             aria-expanded="false" aria-controls={`${uid}-${i}`} aria-label={`Problem ${i + 1}: ${m.title}`}>{i + 1}</button>
           <div class={`an__note an__note--${side}${m.y > 80 ? ' an__note--up' : ''}`} id={`${uid}-${i}`} style={`--x:${x}%;--y:${m.y}%`} data-an-note={i} hidden>
+            <button type="button" class="an__close" data-an-close aria-label="Close note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
             <p class="an__count"><span class="an__num" aria-hidden="true">{i + 1}</span> {i + 1} of {n}</p>
             <p class="an__title">{m.title}</p>
             {m.body && <p class="an__body">{m.body}</p>}
@@ -51,6 +54,7 @@ const n = markers.length;
     const dots = [...an.querySelectorAll<HTMLButtonElement>('[data-an-dot]')];
     const notes = [...an.querySelectorAll<HTMLElement>('[data-an-note]')];
     let open = -1;
+    let quiet = false; // set while focus goes back to a number after a close, so the focus doesn't reopen its note
     const show = (i: number, scroll = false) => {
       open = i;
       dots.forEach((d, j) => { d.classList.toggle('is-on', j === i); d.setAttribute('aria-expanded', String(j === i)); });
@@ -63,7 +67,7 @@ const n = markers.length;
     dots.forEach((d, i) => {
       d.addEventListener('click', () => show(open === i && matchMedia('(hover: none)').matches ? -1 : i));
       d.addEventListener('mouseenter', () => show(i));
-      d.addEventListener('focus', () => show(i));
+      d.addEventListener('focus', () => { if (!quiet) show(i); });
     });
     notes.forEach((nt, i) => nt.querySelectorAll<HTMLButtonElement>('[data-an-step]').forEach((b) =>
       b.addEventListener('click', () => {
@@ -73,7 +77,12 @@ const n = markers.length;
         notes[j].querySelector<HTMLButtonElement>(`[data-an-step="${b.dataset.anStep}"]:not([disabled])`)?.focus({ preventScroll: true })
           ?? dots[j].focus({ preventScroll: true });
       })));
-    an.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open >= 0) { const i = open; show(-1); dots[i].focus(); } });
+    // the X closes the note, so readers can see the page under it (Ed, round 13, 15 Dec)
+    notes.forEach((nt) => nt.querySelector<HTMLButtonElement>('[data-an-close]')?.addEventListener('click', () => {
+      const i = open; show(-1);
+      if (i >= 0) { quiet = true; dots[i].focus({ preventScroll: true }); quiet = false; }
+    }));
+    an.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open >= 0) { const i = open; show(-1); quiet = true; dots[i].focus(); quiet = false; } });
     // Open the first note when the figure first comes into view, so readers see how it works.
     new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { if (open < 0) show(0); ob.disconnect(); } }, { threshold: 0.15 }).observe(an);
   });
@@ -105,6 +114,14 @@ const n = markers.length;
   .an__note--left { right: calc(100% - var(--x) + 26px); }
   .an__note--up { top: auto; bottom: calc(100% - var(--y)); translate: 0 24px; }
   .an__note p { margin: 0; }
+  .an__count { padding-right: 2rem; }
+  .an__close {
+    position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0;
+    border: 0; border-radius: 50%; background: transparent; color: var(--cobalt); cursor: pointer;
+  }
+  .an__close:hover { background: var(--blue-50, rgb(50 49 176 / 0.08)); }
+  .an__close:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+  .an__close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
   .an__count { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 600; color: var(--cobalt); text-transform: uppercase; letter-spacing: 0.06em; }
   .an__num { width: 1.375rem; height: 1.375rem; border-radius: 50%; display: grid; place-items: center; background: var(--cobalt); color: var(--porcelain); font-size: 0.75rem; letter-spacing: 0; }
   .an__title { margin-top: 0.5rem !important; font-weight: 700; color: var(--ink); }

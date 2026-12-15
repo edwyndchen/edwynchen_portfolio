@@ -40,7 +40,7 @@ const { sides = [], layout = 'side', caption } = Astro.props;
   .cp__img { position: relative; display: block; }
   /* reset the case study's image frame */
   .cp__card img { display: block; width: 100%; height: auto; margin: 0; border: 0; box-shadow: none; border-radius: 0; }
-  .cp__mark { position: absolute; border: 2px solid var(--cobalt); border-radius: 6px; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.85); pointer-events: none; }
+  .cp__mark { position: absolute; border: 2px solid var(--cobalt); border-radius: 6px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cobalt) 28%, transparent); pointer-events: none; } /* one line and a lighter ring of the same colour, no white line (Ed, round 13) */
   .cp__tag {
     position: absolute; left: -2px; bottom: calc(100% + 4px); white-space: nowrap; padding: 0.2rem 0.45rem; border-radius: 4px;
     font: 600 0.75rem/1.2 var(--font-body); color: var(--porcelain); background: var(--cobalt);

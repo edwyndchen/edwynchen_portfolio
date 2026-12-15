@@ -35,11 +35,17 @@ const tabs = [
                 {s.data.cover && (() => {
                   // a before and after pair in the case study plays on hover: the cover dissolves into the old page, then the new one, and holds
                   const pair = s.data.compare.find((c) => c.before && c.after);
+                  // a case study with no before and after can name one hover image instead (hoverImage), shown the same way
+                  const hover = !pair && s.data.hoverImage;
                   return (
-                    <div class:list={['work__media', { 'work__media--tint': isBranding(s), 'work__media--seq': pair }]}>
-                      <img class:list={['work__cover', { 'work__cover--tint': isBranding(s) }]} src={s.data.cover} alt="" width="800" height="450" loading="lazy" />
-                      {pair && <img class="work__seq work__seq--before" src={pair.before} alt="" loading="lazy" decoding="async" />}
-                      {pair && <img class="work__seq work__seq--after" src={pair.after} alt="" loading="lazy" decoding="async" />}
+                    <div class="work__frame">
+                      <div class:list={['work__media', { 'work__media--tint': isBranding(s), 'work__media--seq': pair || hover }]}>
+                        <img class:list={['work__cover', { 'work__cover--tint': isBranding(s) }]} src={s.data.cover} alt="" width="800" height="450" loading="lazy" />
+                        {pair && <img class="work__seq work__seq--before" src={pair.before} alt="" loading="lazy" decoding="async" />}
+                        {pair && <img class="work__seq work__seq--after" src={pair.after} alt="" loading="lazy" decoding="async" />}
+                        {hover && <img class="work__seq work__seq--after" src={hover} alt="" loading="lazy" decoding="async" />}
+                      </div>
+                      {/* the tags sit under the picture, on the label row, never over the screens (Ed, round 13) */}
                       {pair && <span class="work__tag work__tag--before" aria-hidden="true">Before</span>}
                       {pair && <span class="work__tag work__tag--after" aria-hidden="true">After</span>}
                     </div>
@@ -149,10 +155,12 @@ const tabs = [
       opacity: 1; filter: none; scale: 1; transition-duration: 0.6s; transition-delay: 0.8s;
     }
     /* Before / After labels follow the two screens (Ed, round 16) */
+    /* off the picture (Ed, round 13): on the label row under it, right-aligned; light blue fill, cobalt outline and text */
+    .work__frame { position: relative; }
     .work__tag {
-      display: block; position: absolute; top: var(--space-s); left: var(--space-s); z-index: 1; opacity: 0;
-      padding: 0.3em 0.75em; border-radius: 999px; background: var(--cobalt); box-shadow: 0 2px 8px rgb(27 28 26 / 0.14);
-      font: 600 0.75rem/1.2 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--porcelain);
+      display: block; position: absolute; top: calc(100% + var(--space-m) - 0.2rem); right: 0; z-index: 1; opacity: 0;
+      padding: 0.25em 0.75em; border-radius: 999px; background: var(--blue-50); border: 1.5px solid var(--cobalt);
+      font: 600 0.75rem/1.2 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cobalt);
     }
     .work :global(.work__plate:hover) .work__tag--before,
     .work :global(.work__plate:focus-within) .work__tag--before { animation: work-tag-before 1.1s var(--ease-standard) forwards; }
