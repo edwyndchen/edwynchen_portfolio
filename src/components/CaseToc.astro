@@ -6,7 +6,7 @@ interface Props { headings: { depth: number; slug: string; text: string }[] }
 // name; anything else uses the words before its first comma (e.g. "Launch, and the One Thing…" becomes "Launch").
 const SHORT: [RegExp, string][] = [
   [/result/i, 'Result'], [/problem/i, 'Problem'], [/approach/i, 'Approach'], [/decision|calls i made/i, 'Decisions'],
-  [/^launch/i, 'Launch'], [/takeaway|learn/i, 'Takeaways'], [/came next|what'?s next|next steps/i, 'What’s Next'],
+  [/^launch expectations/i, 'Launch Expectations'], [/^launch/i, 'Launch'], [/takeaway|learn/i, 'Takeaways'], [/came next|what'?s next|next steps/i, 'What’s Next'],
 ];
 const short = (t: string) => SHORT.find(([re]) => re.test(t))?.[1] ?? t.split(',')[0];
 const items = Astro.props.headings.filter((h) => h.depth === 2).map((h) => ({ ...h, label: short(h.text) }));

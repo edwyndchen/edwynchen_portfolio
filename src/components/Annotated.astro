@@ -1,40 +1,81 @@
 ---
-// A screenshot with numbered markers and a key underneath. The general version of HeaderAnatomy (form guide), in the same style:
-// cobalt outline circles that light up one at a time with their key line while the figure is in view.
-// Markers sit at x/y (percent of the image). Leave x out to put a marker on the image's left edge, like the form guide header.
-// Style rules: Portfolio/Resources/diagram-style-guide.md. Used by the {% annotated %} Markdoc tag.
+// A screenshot with numbered markers. Each marker's note opens right beside it (hover, tap or keyboard),
+// with arrows to step through them in order, so the number and its words are always on screen together.
+// Ed asked for this in round 10 (15 Dec): the old key under a tall page sat too far from the numbers.
+// Cobalt outline circles as in the form guide's header anatomy. Markers sit at x/y (percent of the image).
+// Leave x out to put a marker on the image's left edge. Style rules: Portfolio/Resources/diagram-style-guide.md.
+// Used by the {% annotated %} Markdoc tag.
 interface Marker { x?: number; y: number; title: string; body?: string }
 interface Props { image: string; width: number; height: number; alt: string; markers: Marker[]; caption?: string }
 const { image, width, height, alt, markers = [], caption } = Astro.props;
 const edge = markers.some((m) => m.x === undefined || m.x === null);
+const uid = 'an' + Math.random().toString(36).slice(2, 8);
+const n = markers.length;
 ---
 <figure class:list={['an', { 'an--edge': edge }]} data-an>
   <div class="an__stage">
     <img src={image} width={width} height={height} loading="lazy" decoding="async" alt={alt} />
-    {markers.map((m, i) => <span class="an__dot" style={`--x:${m.x ?? 0}%;--y:${m.y}%`} aria-hidden="true">{i + 1}</span>)}
+    {markers.map((m, i) => {
+      const x = m.x ?? 0;
+      const side = x > 55 ? 'left' : 'right';
+      return (
+        <>
+          <button type="button" class="an__dot" style={`--x:${x}%;--y:${m.y}%`} data-an-dot={i}
+            aria-expanded="false" aria-controls={`${uid}-${i}`} aria-label={`Problem ${i + 1}: ${m.title}`}>{i + 1}</button>
+          <div class={`an__note an__note--${side}${m.y > 80 ? ' an__note--up' : ''}`} id={`${uid}-${i}`} style={`--x:${x}%;--y:${m.y}%`} data-an-note={i} hidden>
+            <p class="an__count"><span class="an__num" aria-hidden="true">{i + 1}</span> {i + 1} of {n}</p>
+            <p class="an__title">{m.title}</p>
+            {m.body && <p class="an__body">{m.body}</p>}
+            <div class="an__nav">
+              <button type="button" class="an__step" data-an-step="-1" aria-label="Previous point" disabled={i === 0}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+              </button>
+              <button type="button" class="an__step" data-an-step="1" aria-label="Next point" disabled={i === n - 1}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+              </button>
+            </div>
+          </div>
+        </>
+      );
+    })}
   </div>
-  <ol class="an__key">
+  <ol class="an__sr">
     {markers.map((m) => <li><strong>{m.title}{m.body ? ':' : ''}</strong> {m.body}</li>)}
   </ol>
-  {caption && <figcaption>{caption}</figcaption>}
+  {caption && <figcaption>{caption} <span class="an__hint">Hover or tap a number to read it.</span></figcaption>}
 </figure>
 
 <script>
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll<HTMLElement>('[data-an]').forEach((an) => {
-    const dots = [...an.querySelectorAll('.an__dot')];
-    const keys = [...an.querySelectorAll('.an__key li')];
-    const light = (i: number) => {
-      dots.forEach((d, j) => d.classList.toggle('is-on', j === i));
-      keys.forEach((k, j) => k.classList.toggle('is-on', j === i));
+    const dots = [...an.querySelectorAll<HTMLButtonElement>('[data-an-dot]')];
+    const notes = [...an.querySelectorAll<HTMLElement>('[data-an-note]')];
+    let open = -1;
+    const show = (i: number, scroll = false) => {
+      open = i;
+      dots.forEach((d, j) => { d.classList.toggle('is-on', j === i); d.setAttribute('aria-expanded', String(j === i)); });
+      notes.forEach((nt, j) => { nt.hidden = j !== i; });
+      if (scroll && i >= 0) {
+        const r = notes[i].getBoundingClientRect();
+        if (r.top < 80 || r.bottom > innerHeight - 20) dots[i].scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+      }
     };
-    let i = 0, timer: number | undefined;
-    keys.forEach((k, j) => k.addEventListener('mouseenter', () => { clearInterval(timer); light(j); }));
-    if (reduce) return;
-    new IntersectionObserver(([e]) => {
-      clearInterval(timer);
-      if (e.isIntersecting) { light(i); timer = window.setInterval(() => { i = (i + 1) % dots.length; light(i); }, 2200); }
-    }, { threshold: 0.2 }).observe(an);
+    dots.forEach((d, i) => {
+      d.addEventListener('click', () => show(open === i && matchMedia('(hover: none)').matches ? -1 : i));
+      d.addEventListener('mouseenter', () => show(i));
+      d.addEventListener('focus', () => show(i));
+    });
+    notes.forEach((nt, i) => nt.querySelectorAll<HTMLButtonElement>('[data-an-step]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const j = i + Number(b.dataset.anStep);
+        if (j < 0 || j >= notes.length) return;
+        show(j, true);
+        notes[j].querySelector<HTMLButtonElement>(`[data-an-step="${b.dataset.anStep}"]:not([disabled])`)?.focus({ preventScroll: true })
+          ?? dots[j].focus({ preventScroll: true });
+      })));
+    an.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open >= 0) { const i = open; show(-1); dots[i].focus(); } });
+    // Open the first note when the figure first comes into view, so readers see how it works.
+    new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { if (open < 0) show(0); ob.disconnect(); } }, { threshold: 0.15 }).observe(an);
   });
 </script>
 
@@ -45,23 +86,46 @@ const edge = markers.some((m) => m.x === undefined || m.x === null);
   .an img { margin: 0; box-shadow: none; }
   .an__stage img { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); background: #fff; }
   .an__dot {
-    position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; width: 30px; height: 30px; border-radius: 50%;
-    display: grid; place-items: center; font: 700 0.875rem/1 var(--font-body); color: var(--cobalt);
+    position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; width: 30px; height: 30px; border-radius: 50%; padding: 0;
+    display: grid; place-items: center; font: 700 0.875rem/1 var(--font-body); color: var(--cobalt); cursor: pointer;
     background: var(--porcelain); border: 1.5px solid var(--cobalt); box-shadow: 0 2px 6px rgb(27 28 26 / 0.15);
-    transition: background 0.3s ease, color 0.3s ease, scale 0.3s ease;
+    transition: background 0.3s ease, color 0.3s ease, scale 0.3s ease; z-index: 1;
   }
-  .an__dot.is-on { background: var(--cobalt); color: var(--porcelain); scale: 1.12; }
-  .an__key { margin: var(--space-m) 0 0; padding: 0; list-style: none; counter-reset: k; display: grid; gap: var(--space-xs) var(--space-l); }
-  @media (min-width: 40rem) { .an__key { grid-template-columns: 1fr 1fr; } }
-  .an__key li { counter-increment: k; position: relative; padding-left: 2.25rem; font-size: var(--text-sm); color: var(--text-secondary); transition: color 0.3s ease; }
-  .an__key li::before {
-    content: counter(k); position: absolute; left: 0; top: 0.05em; width: 1.5rem; height: 1.5rem; border-radius: 50%;
-    display: grid; place-items: center; font: 700 0.75rem/1 var(--font-body); color: var(--cobalt); border: 1.5px solid var(--cobalt);
-    transition: background 0.3s ease, color 0.3s ease;
+  .an__dot:hover, .an__dot.is-on { background: var(--cobalt); color: var(--porcelain); scale: 1.12; }
+  .an__dot:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+
+  /* The note: beside its number on wide screens, under it on phones */
+  .an__note {
+    position: absolute; top: var(--y); z-index: 2; width: min(19rem, 46%); translate: 0 -24px;
+    padding: 0.875rem 1rem 0.75rem; border: 1.5px solid var(--cobalt); border-radius: 10px;
+    background: var(--porcelain); color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.45;
+    box-shadow: 0 2px 6px rgb(27 28 26 / 0.15);
   }
-  .an__key li.is-on { color: var(--ink); }
-  .an__key li.is-on::before { background: var(--cobalt); color: var(--porcelain); }
-  .an__key strong { color: var(--ink); }
+  .an__note--right { left: calc(var(--x) + 26px); }
+  .an__note--left { right: calc(100% - var(--x) + 26px); }
+  .an__note--up { top: auto; bottom: calc(100% - var(--y)); translate: 0 24px; }
+  .an__note p { margin: 0; }
+  .an__count { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 600; color: var(--cobalt); text-transform: uppercase; letter-spacing: 0.06em; }
+  .an__num { width: 1.375rem; height: 1.375rem; border-radius: 50%; display: grid; place-items: center; background: var(--cobalt); color: var(--porcelain); font-size: 0.75rem; letter-spacing: 0; }
+  .an__title { margin-top: 0.5rem !important; font-weight: 700; color: var(--ink); }
+  .an__body { margin-top: 0.25rem !important; }
+  .an__nav { display: flex; justify-content: flex-end; gap: 0.375rem; margin-top: 0.625rem; }
+  .an__step {
+    width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+    border: 1.5px solid var(--cobalt); background: transparent; color: var(--cobalt); padding: 0;
+  }
+  .an__step:hover:not([disabled]) { background: var(--cobalt); color: var(--porcelain); }
+  .an__step:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .an__step[disabled] { opacity: 0.3; cursor: default; }
+  .an__step svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  @media (max-width: 40rem) {
+    .an__note, .an__note--left, .an__note--right { left: 8px; right: 8px; width: auto; translate: 0 22px; }
+    .an__note--up { translate: 0 -22px; }
+  }
+
+  .an__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; padding: 0; }
   .an figcaption { margin-top: var(--space-s); font-size: var(--text-sm); color: var(--text-secondary); }
-  @media (prefers-reduced-motion: reduce) { .an__dot, .an__key li, .an__key li::before { transition: none; } }
+  .an__hint { color: var(--text-tertiary, var(--text-secondary)); }
+  @media (prefers-reduced-motion: reduce) { .an__dot { transition: none; } }
 </style>
