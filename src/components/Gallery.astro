@@ -3,18 +3,20 @@ import PlaceholderFrame from './PlaceholderFrame.astro';
 // A carousel for a section with several images. A horizontal scroll-snap track (swipe, trackpad, keyboard arrows
 // once focused) with Previous/Next buttons and a count. Without JS it is still a scrollable row.
 interface Item { image?: string | null; alt?: string; caption?: string }
-interface Props { label?: string; items?: Item[] }
-const { label = 'Images', items = [] } = Astro.props;
+// fit="contain" shows each image whole on a soft ground (for branding boards and banners of mixed shapes);
+// thumbs adds a strip of small images under the controls to jump straight to any slide
+interface Props { label?: string; items?: Item[]; fit?: 'cover' | 'contain'; thumbs?: boolean }
+const { label = 'Images', items = [], fit = 'cover', thumbs = false } = Astro.props;
 const slides = items.length ? items : [{}, {}, {}];
 const id = `g-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Math.random().toString(36).slice(2, 6)}`;
 ---
-<section class="gallery" aria-roledescription="carousel" aria-label={`${label} images`} data-gallery>
+<section class:list={["gallery", fit === "contain" && "gallery--contain"]} aria-roledescription="carousel" aria-label={`${label} images`} data-gallery>
   <ul class="gallery__track" id={id} tabindex="0" aria-label={`${label} images, ${slides.length} slides`}>
     {slides.map((s, i) => (
       <li class="gallery__slide" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
         <figure>
           {s.image
-            ? <img src={s.image} alt={s.alt ?? ''} loading="lazy" decoding="async" />
+            ? <button type="button" class="gallery__open" data-open={i} aria-label={`Open image ${i + 1} full size`}><img src={s.image} alt={s.alt ?? ''} loading="lazy" decoding="async" /></button>
             : <PlaceholderFrame id={`${id}-${i}`} ratio="16 / 10" hint={`Slide ${i + 1}: add an image in Keystatic`} />}
           {s.caption && <figcaption>{s.caption}</figcaption>}
         </figure>
@@ -26,6 +28,24 @@ const id = `g-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Math.random()
     <p class="gallery__count" aria-live="polite"><span data-current>1</span> / {slides.length}</p>
     <button type="button" class="gallery__btn" aria-controls={id} data-next><span aria-hidden="true">→</span><span class="visually-hidden">Next image</span></button>
   </div>
+  {thumbs && slides.length > 1 && (
+    <ul class="gallery__thumbs" aria-label={`${label}: jump to an image`}>
+      {slides.map((s, i) => s.image && (
+        <li><button type="button" class="gallery__thumb" data-thumb={i} aria-label={`Show image ${i + 1}${s.caption ? `: ${s.caption}` : ''}`}><img src={s.image} alt="" loading="lazy" decoding="async" /></button></li>
+      ))}
+    </ul>
+  )}
+  <dialog class="lightbox" data-lightbox aria-label={`${label} images, full size`}>
+    <div class="lightbox__bar">
+      <p class="lightbox__count"><span data-lb-current>1</span> / {slides.length}</p>
+      <p class="lightbox__hint" data-lb-hint>Click the image to zoom</p>
+      <button type="button" class="lightbox__btn" data-lb-close><span aria-hidden="true">✕</span><span class="visually-hidden">Close</span></button>
+    </div>
+    <div class="lightbox__stage" data-lb-stage><img data-lb-img alt="" /></div>
+    <p class="lightbox__caption" data-lb-caption></p>
+    <button type="button" class="lightbox__btn lightbox__nav lightbox__nav--prev" data-lb-prev><span aria-hidden="true">←</span><span class="visually-hidden">Previous image</span></button>
+    <button type="button" class="lightbox__btn lightbox__nav lightbox__nav--next" data-lb-next><span aria-hidden="true">→</span><span class="visually-hidden">Next image</span></button>
+  </dialog>
 </section>
 
 <style>
@@ -42,7 +62,17 @@ const id = `g-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Math.random()
   .gallery__slide { scroll-snap-align: start; }
   .gallery__slide figure { margin: 0; }
   .gallery__slide img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .gallery__open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .gallery__open:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
   .gallery__slide figcaption { margin-top: var(--space-s); font-size: var(--text-sm); color: var(--text-secondary); }
+  .gallery--contain .gallery__slide img { object-fit: contain; }
+  .gallery__thumbs { list-style: none; margin: var(--space-m) 0 0; padding: 0; display: flex; gap: var(--space-s); overflow-x: auto; scrollbar-width: thin; }
+  .gallery__thumbs li { flex: none; }
+  .gallery__thumb { display: block; width: 96px; padding: 0; border: 2px solid transparent; background: none; cursor: pointer; opacity: 0.6; transition: opacity var(--dur-med) var(--ease-standard), border-color var(--dur-med) var(--ease-standard); }
+  .gallery__thumb img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .gallery__thumb:hover { opacity: 1; }
+  .gallery__thumb[aria-current="true"] { opacity: 1; border-color: var(--text-brand); }
+  .gallery__thumb:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   .gallery__controls { display: flex; align-items: center; gap: var(--space-m); margin-top: var(--space-m); }
   .gallery__controls[hidden] { display: none; }
   .gallery__btn {
@@ -53,6 +83,27 @@ const id = `g-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Math.random()
   .gallery__btn:hover:not(:disabled) { background: var(--surface-brand-soft); }
   .gallery__btn:disabled { opacity: 0.35; cursor: default; }
   .gallery__count { margin: 0; min-width: 3.5rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--text-secondary); font-size: var(--text-sm); }
+
+  .lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(14 14 12 / 0.96); color: #f3f2ee; }
+  .lightbox[open] { display: grid; grid-template-rows: auto 1fr auto; }
+  .lightbox::backdrop { background: rgb(14 14 12 / 0.8); }
+  .lightbox__bar { display: flex; align-items: center; gap: var(--space-m); padding: var(--space-s) var(--space-m); }
+  .lightbox__count, .lightbox__hint, .lightbox__caption { margin: 0; max-width: none; font-size: var(--text-sm); color: rgb(243 242 238 / 0.75); }
+  .lightbox__count { font-variant-numeric: tabular-nums; }
+  .lightbox__hint { flex: 1; text-align: center; }
+  .lightbox__caption { padding: var(--space-s) var(--space-m) var(--space-m); text-align: center; }
+  .lightbox__stage { overflow: auto; display: grid; place-items: center; padding: 0 clamp(16px, 6vw, 88px); overscroll-behavior: contain; }
+  .lightbox__stage img { display: block; max-width: 100%; max-height: calc(100dvh - 140px); width: auto; height: auto; cursor: zoom-in; }
+  .lightbox__stage.is-zoomed { place-items: start; padding: 0; }
+  .lightbox__stage.is-zoomed img { max-width: none; max-height: none; cursor: zoom-out; }
+  .lightbox__btn { display: inline-grid; place-items: center; width: 48px; height: 48px; font: inherit; font-size: 1.1rem; cursor: pointer; color: #f3f2ee; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.25); border-radius: 0; }
+  .lightbox__btn:hover:not(:disabled) { background: rgb(255 255 255 / 0.18); }
+  .lightbox__btn:focus-visible { outline: 2px solid #f3f2ee; outline-offset: 2px; }
+  .lightbox__btn:disabled { opacity: 0.3; cursor: default; }
+  .lightbox__nav { position: absolute; top: 50%; translate: 0 -50%; }
+  .lightbox__nav--prev { left: 12px; }
+  .lightbox__nav--next { right: 12px; }
+  .lightbox:has(.is-zoomed) .lightbox__nav { display: none; }
 </style>
 
 <script>
@@ -63,6 +114,50 @@ const id = `g-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Math.random()
     const prev = g.querySelector<HTMLButtonElement>('[data-prev]')!;
     const next = g.querySelector<HTMLButtonElement>('[data-next]')!;
     const current = g.querySelector<HTMLElement>('[data-current]')!;
+    // full-size viewer: click a slide to open, click the image to zoom to its real size and pan
+    const lb = g.querySelector<HTMLDialogElement>('[data-lightbox]')!;
+    const stage = lb.querySelector<HTMLElement>('[data-lb-stage]')!;
+    const big = lb.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const lbCur = lb.querySelector<HTMLElement>('[data-lb-current]')!;
+    const lbCap = lb.querySelector<HTMLElement>('[data-lb-caption]')!;
+    const lbHint = lb.querySelector<HTMLElement>('[data-lb-hint]')!;
+    const lbPrev = lb.querySelector<HTMLButtonElement>('[data-lb-prev]')!;
+    const lbNext = lb.querySelector<HTMLButtonElement>('[data-lb-next]')!;
+    const imgs = slides.map((s) => s.querySelector('img'));
+    let at = 0;
+    const setZoom = (on: boolean, e?: MouseEvent) => {
+      const r = big.getBoundingClientRect();
+      const fx = e ? (e.clientX - r.left) / r.width : 0.5, fy = e ? (e.clientY - r.top) / r.height : 0.5;
+      stage.classList.toggle('is-zoomed', on);
+      lbHint.textContent = on ? 'Drag or scroll to look around. Click to zoom out' : 'Click the image to zoom';
+      if (on) stage.scrollTo(fx * big.offsetWidth - stage.clientWidth / 2, fy * big.offsetHeight - stage.clientHeight / 2);
+    };
+    const show = (i: number) => {
+      const im = imgs[i]; if (!im) return;
+      at = i; setZoom(false);
+      big.src = im.currentSrc || im.src; big.alt = im.alt;
+      lbCur.textContent = String(i + 1);
+      lbCap.textContent = slides[i].querySelector('figcaption')?.textContent ?? '';
+      lbPrev.disabled = i === 0; lbNext.disabled = i === slides.length - 1;
+      lbPrev.hidden = lbNext.hidden = slides.length < 2;
+    };
+    g.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) => b.addEventListener('click', () => { show(Number(b.dataset.open)); lb.showModal(); }));
+    let dragged = false;
+    big.addEventListener('click', (e) => { if (dragged) { dragged = false; return; } setZoom(!stage.classList.contains('is-zoomed'), e); });
+    // drag to pan while zoomed
+    let drag: { x: number; y: number; l: number; t: number; moved: boolean } | null = null;
+    stage.addEventListener('pointerdown', (e) => { if (!stage.classList.contains('is-zoomed') || e.pointerType !== 'mouse') return; dragged = false; drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false }; });
+    stage.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; stage.scrollTo(drag.l - dx, drag.t - dy); });
+    addEventListener('pointerup', () => { if (drag?.moved) dragged = true; drag = null; });
+    lbPrev.addEventListener('click', () => show(at - 1));
+    lbNext.addEventListener('click', () => show(at + 1));
+    lb.querySelector('[data-lb-close]')!.addEventListener('click', () => lb.close());
+    lb.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' && at < slides.length - 1) show(at + 1);
+      if (e.key === 'ArrowLeft' && at > 0) show(at - 1);
+    });
+    lb.addEventListener('close', () => { setZoom(false); if (slides.length > 1) go(at); });
+
     if (slides.length < 2) continue;
     controls.hidden = false;
     // the slide whose left edge is nearest the track's left edge is the current one
@@ -73,8 +168,12 @@ const id = `g-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Math.random()
       return best;
     };
     const go = (i: number) => track.scrollTo({ left: slides[Math.max(0, Math.min(slides.length - 1, i))].offsetLeft - slides[0].offsetLeft });
+    const strip = g.querySelector<HTMLElement>('.gallery__thumbs');
+    const thumbBtns = [...g.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
+    thumbBtns.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.thumb))));
     const sync = () => {
       const i = index();
+      thumbBtns.forEach((b) => { const on = Number(b.dataset.thumb) === i; b.setAttribute('aria-current', String(on)); if (on && strip) { const l = b.parentElement!.offsetLeft - strip.offsetLeft; if (l < strip.scrollLeft || l + b.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollTo({ left: l - strip.clientWidth / 2 + b.offsetWidth / 2 }); } });
       current.textContent = String(i + 1);
       prev.disabled = i === 0;
       next.disabled = i === slides.length - 1;

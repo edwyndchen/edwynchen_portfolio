@@ -35,7 +35,8 @@ const reel = d.showreel ?? '';
 const reelIsVideo = /\.(mp4|webm|mov)$/i.test(reel);
 const hasStills = d.finals.some((f) => f.image);
 const hasCompare = d.compare.some((c) => c.before && c.after);
-// branding shows its finished pieces as a scroll of large, uncropped images rather than a carousel (Ed, round 14b)
+// branding shows its finished pieces uncropped, in a carousel with a lightbox, no thumbnail strip (Ed, round 17: the long
+// stack made the page too long)
 const stack = d.discipline === 'branding';
 // overview paragraphs; **text** shows in bold (for the key numbers). Everything else is escaped.
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -88,11 +89,7 @@ const overview = d.overview.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean
           {reelIsVideo && <button class="reel__toggle" type="button" aria-pressed="false" data-reel-toggle>Pause</button>}
         </figure>
       ) : hasStills && stack ? (
-        <div class="finals-stack">
-          {d.finals.filter((f) => f.image).map((f) => (
-            <figure><img src={f.image} alt={f.alt ?? ''} loading="lazy" decoding="async" />{f.caption && <figcaption>{f.caption}</figcaption>}</figure>
-          ))}
-        </div>
+        <Gallery label="Finished work" items={d.finals.filter((f) => f.image)} fit="contain" />
       ) : hasStills ? (
         <Gallery label="Finished work" items={d.finals} />
       ) : (
