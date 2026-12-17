@@ -27,34 +27,30 @@ finals:
     alt: "The redesigned desktop homepage as a Lite member (signed up, not paying) sees it."
     caption: "Desktop, Lite members"
 overview: |-
-  I redesigned the Punters homepage so **every part of the product sits one tap from the first screen**, and **the paid tools show what they do** instead of hiding halfway down the page as tiles. It was designed to ship, but the project has been delayed, so there are no launch numbers yet. This is the thinking behind each call.
+  I led the redesign of the Punters homepage so **every part of the product sits one tap from the first screen**, and **the paid tools show what they do** instead of hiding at the bottom as tiles. Most of the work was getting the CEO, sales, SEO and the newsroom to agree on what one page was for. The project was delayed before launch, so there are no results yet.
 
-  That matters to the business. Punters is free for most people, so it earns from ads, bookie partners and Punters+ memberships (the paid tier that unlocks the data tools). A homepage that sends everyone down one path wastes the page that sees the most first visits.
-
-  Punters is an Australian racing site. It isn't a bookmaker: it gives punters (people who bet on racing) the news, form and data to make a smarter call before they bet. The homepage followed the [form guide redesign](/work/form-guide-redesign/) and uses the same [design system](/work/punters-design-system/).
+  Punters is an Australian racing site that helps people bet smarter. It isn't a bookmaker. It earns from ads, bookie partners and Punters+, its paid tier, so the homepage is its most valuable page.
 ---
 ## The Problem
 
-**The homepage layout hadn't changed in over a decade, so people stopped looking at it.** Nothing on it varied and nothing was new, so there was no reason to check the rest of the page. People glazed over most of it. In surveys and interviews they described the same routine: open the homepage, read the news, check the form, leave. Analytics and heatmaps told the same story.
+**The homepage hadn't changed in over a decade, so people stopped looking past the bits they used.** In surveys and interviews they described the same routine: open the homepage, read the news, check the form, leave.
 
 That wasn't people being lazy. The page gave them nothing else to do.
 
-{% annotated image="/images/case-studies/punters-homepage/live-homepage-problem.webp" width=1600 height=3188 alt="The live Punters homepage as a guest sees it, from the header down to the Punters Tools grid, with five numbered markers: a mega nav where every item looks the same, small, pale text and buttons that fail accessibility checks, a Top Bookmakers list cut off by the bottom of the screen, video titles over the play buttons, and eight tool tiles that only name each tool." markers=[{x: 75, y: 3.1, title: "The nav hid most of Punters", body: "It was a mega nav: every item opened a long list of sub-items, and they all had the same weight. Many labels didn't say what was behind them, and big parts of Punters were buried in there, so people stuck to the few they knew."}, {x: 9.5, y: 11.5, title: "Text and buttons weren't accessible", body: "Race states, timestamps and countdowns were tiny, in light grey or light green on white. Many buttons and links were the same: too small, too pale, or both, so they failed accessibility checks."}, {x: 96.5, y: 23.5, title: "Top Bookmakers was cut off", body: "The list ran past the bottom of the first screen, so you could never see every bookmaker at once. The section needed a new layout that shows them all together."}, {x: 2.5, y: 79.6, title: "The videos were hard to read", body: "White titles sat on top of the thumbnails and ran into the play buttons and run times. Long titles spilled out of the tile."}, {x: 26.5, y: 91.4, title: "The tools were tiles with names", body: "Predictor, Punters' Edge and the rest only showed up far down the page, as eight green tiles with \"Try It\" or \"More Info\". Nothing said what a tool did, and these are the tools Punters+ members pay for."}] caption="The homepage as it stands today, with the five problems we set out to fix." /%}
+{% annotated image="/images/case-studies/punters-homepage/live-homepage-problem.webp" width=1600 height=3188 alt="The live Punters homepage as a guest sees it, from the header down to the Punters Tools grid, with five numbered markers: a mega nav where every item looks the same, small, pale text and buttons that fail accessibility checks, a Top Bookmakers list cut off by the bottom of the screen, video titles over the play buttons, and eight tool tiles that only name each tool." markers=[{x: 75, y: 3.1, title: "The nav hid most of Punters", body: "Every item opened a long list of sub-items, all with the same weight. Big parts of Punters were buried in there, so people stuck to the few they knew."}, {x: 9.5, y: 11.5, title: "Text and buttons weren't accessible", body: "Race states, timestamps and countdowns were tiny, in light grey or light green on white. Many buttons were too small, too pale, or both."}, {x: 96.5, y: 23.5, title: "Top Bookmakers was cut off", body: "The list ran past the bottom of the first screen, so you could never see every bookmaker at once."}, {x: 2.5, y: 79.6, title: "The videos were hard to read", body: "White titles sat on top of the thumbnails and ran into the play buttons."}, {x: 26.5, y: 91.4, title: "The tools were tiles with names", body: "Predictor, Punters' Edge and the rest showed up far down the page as eight green tiles. Nothing said what a tool did, and these are the tools Punters+ members pay for."}] caption="The homepage as it stands today, with the five problems we set out to fix." /%}
 
-On top of that, the page no longer matched the rest of the site. Other pages had moved to the new design system, so the homepage used different components, had a graph that never worked as intended, and carried accessibility errors like the ones above.
+It also predated the design system, so it used old components and failed accessibility checks.
 
-The research added a harder finding. Some people didn't know Punters had a paid membership at all. The ones who did didn't trust it, because nothing on the page showed the tools could actually find winners.
+The research added a harder finding, carried over from the [form guide](/work/form-guide-redesign/): some people didn't know Punters had a paid tier. The ones who did didn't trust it, because nothing on the page showed the tools could find winners.
 
-It also had to work for a lot of people inside the business. Editorial needed its news seen. Sales needed its ad and partner spots. SEO needed the page to keep ranking. Product wanted more people using the tools. Each pulled the page a different way.
+And the page belonged to everyone. Editorial needed its news seen. Sales needed its ad and partner spots. SEO needed the page to keep ranking. Product wanted more people using the tools.
 
 ### What we set out to do
 
 A homepage has three jobs. It gets people where they need to go, fast. It shows them what else the site has. And it gives them a reason to get excited about it. The old page did the first job and skipped the other two.
 
-- Show the full range of Punters from the homepage, without breaking the news-and-form routine people relied on
-- Give people more than one way to go deeper
+- Show the full range of Punters without breaking the news-and-form routine
 - Bring the page into the design system and fix its accessibility errors
-- Keep what already worked, news and racing, easy to reach
 - Give editorial, sales and SEO each a clear place, without a fight for space
 - Set the page up for personalisation later
 
@@ -62,172 +58,116 @@ A homepage has three jobs. It gets people where they need to go, fast. It shows 
 
 ### I started with what people did, then asked them why
 
-Analytics and heatmaps showed where people clicked and what they ignored. A small part of the page did almost all the work. The rest was scenery.
+Analytics and heatmaps showed a small part of the page did almost all the work. The rest was scenery.
 
-Surveys and interviews told us why. People were set in their ways and liked the structure they knew. They weren't asking for a new homepage. But they were open to finding parts of Punters they hadn't seen. So the brief became: don't disrupt the routine, add a few ways off it.
-
-I also looked at the sites punters use alongside us. There aren't many direct competitors. Punters sits between the bookmakers people check daily and racing news and analytics sites. That meant keeping what people expect from both: races about to run, news near the top, and quick ways into everything else.
+Surveys and interviews told us why. People liked the structure they knew and weren't asking for a new homepage. But they were open to finding parts of Punters they hadn't seen. So the brief became: don't disrupt the routine, add a few ways off it.
 
 ### Then I got the whole business in a room before drawing anything
 
-I ran workshops with the exec team, the CTO, IT leads, PMs, developers, SEO, sales and journalists. We laid out every idea by topic (content, sales, clicks, short-form video and more) and treated all of them as possible. Getting a CEO, a journalist and an SEO lead to agree on one page is a design problem in itself.
+I ran workshops with everyone from the CEO to the journalists. We laid out every idea by topic (content, sales, clicks, short-form video and more) and treated all of them as possible. Getting a CEO, a journalist and an SEO lead to agree on one page is a design problem in itself. Once the page's jobs were agreed, most of the layout calls that followed were easy to defend.
 
-### Personalisation came up most, so we built it and tested it
+### Everyone wanted personalisation, so we tested it before building it
 
-"Personalisation" was the idea that kept coming back, and it meant something different to everyone. For some it was content tailored to each person. For others it was the races they cared about, or articles about the horses in their Blackbook (a watchlist of horses you follow).
+"Personalisation" was the idea that kept coming back, and it meant something different to everyone: tailored content, your favourite races, or news about the horses in your Blackbook (a watchlist of horses you follow).
 
-We designed a "For You" feed tab next to the standard homepage and put it in front of users. The response was mixed. Few people had a strong preference for it, and it made the page harder to find your way around. Mixing articles, shorts, podcasts and tips in one good-looking feed was also a big technical job, and we didn't yet have enough content to make every feed feel full.
+We designed a "For You" feed next to the standard homepage and put it in front of users. Few people had a strong preference for it, and it made the page harder to find your way around. It was also a big technical job, and there wasn't yet enough content to make every feed feel full.
 
-So we chose exploration now, with a structure that lets personalisation follow. Some of it is already there. The page changes with membership, and the Blackbook quick link takes each member straight to the horses they follow. People told us they liked the structure they had. They just needed to see more of what was there.
-
-{% comparePair sides=[{label: "Guests and Lite members", image: "/images/case-studies/punters-homepage/lite-desktop-to-tools.webp", width: 800, height: 1390, alt: "The top of the redesigned desktop homepage, down to the tools slot, as a guest or Lite member sees it, with the tool explainer slot and the Blackbook quick link boxed.", notes: ["A tool explainer fills the tools slot: what each tool does, and a free try on the first 3 races.", "The Blackbook quick link is there too, so anyone who signs up can start following horses."], marks: [{box: "1.25 76.98 72.63 21.15", label: "Tool explainer"}, {box: "39 30.36 8.5 5.47", label: "Blackbook"}]}, {label: "Premium members (paying)", image: "/images/case-studies/punters-homepage/paid-desktop-to-tools.webp", width: 800, height: 1462, alt: "The top of the redesigned desktop homepage, down to the tools slot, as a premium member sees it, with Punters Pick and the Blackbook quick link boxed.", notes: ["Punters Pick fills the same slot: today's top runners from the tools they pay for.", "The Blackbook quick link opens the horses they follow, so the page is theirs from the first screen."], marks: [{box: "1.25 73.19 72.63 25.17", label: "Punters Pick"}, {box: "39 28.86 8.5 5.2", label: "Blackbook"}]}] caption="One layout, two states. The tool slot changes with membership, and the Blackbook makes it personal for everyone." /%}
+So we chose exploration now, with a structure that lets personalisation follow. Dropping the room's favourite idea was the hardest call on the project, and the one I'd defend first.
 
 ## My Decisions
 
 ### 1. Keep the top familiar, and lead with today's racing
 
-I didn't want to push away the people who already used Punters every day. So the top of the page still does what they relied on: their races are right there. Racing runs on the clock, so under the Punters TV carousel sits Next To Jump (the races about to start) with day tabs. The new pieces sit in between the things people were used to, not on top of them.
+The top still does what regulars relied on. Racing runs on the clock, so Next To Jump (the races about to start) sits near the top, with day tabs.
 
-{% sectionImage image="/images/case-studies/punters-homepage/next-to-jump-desktop.webp" alt="The Next To Jump strip on desktop: tabs for Next To Jump, Feature, Today, Friday and Saturday, a See All Races link, and race cards for Flemington, Caulfield, Moonee Valley and Sandown with time-to-start badges of 2, 5 and 14 minutes." caption="Next To Jump: the races about to start, with the minutes to go." /%}
+Below it, the biggest races become events. A Featured G1 card (Group 1, the top class of race) appears about seven days out, for races like the Melbourne Cup. It has a live countdown, the form and an add-to-calendar button. Its status updates as race day nears, like the barrier draw (when each horse gets its starting gate), which moves the odds.
 
-### 2. Turn the biggest races into events
-
-Below Next To Jump is a Featured G1 card. A G1, or Group 1, is the top class of race, where the strongest horses run. There are only a few each year, and we picked the most famous to feature: the Melbourne Cup in this design, plus big races from Sydney and other cities.
-
-Each one runs like a small campaign. The card appears about seven days out, to build excitement. It has a live countdown, links to the form and event details, and a button to add the race to your calendar. As race day gets closer, its status updates to explain what's happening. One example is the barrier draw, when each horse is given its starting gate. Starting closer to the inside rail gives a slight edge, so the draw moves the odds, and people want to know the moment it happens.
-
-The card does two jobs. On big race days, people who come to the site find the race they want straight away. And it teaches people that the Melbourne Cup isn't the only famous race, which gives the whole community more to look forward to.
-
-When no Group 1 is coming up, Next To Jump grows to two rows of races, so the page never shows an empty slot.
-
-{% comparePair layout="stack" sides=[{label: "Group 1 coming up", image: "/images/case-studies/punters-homepage/races-with-g1.webp", width: 1400, height: 534, alt: "The race area with a Group 1 coming up: one row of Next To Jump races, then the Featured G1 card for the Melbourne Cup with Form, Event Details, an add to calendar icon and a live countdown.", notes: ["One row of Next To Jump, then the Featured G1 card.", "A live countdown, the form, event details and add to calendar, about seven days out."]}, {label: "No Group 1 coming up", image: "/images/case-studies/punters-homepage/races-no-g1.webp", width: 1400, height: 422, alt: "The race area with no Group 1 coming up: Next To Jump grows to two rows of race cards.", notes: ["Next To Jump grows to two rows of races, so the slot is never empty."]}] caption="The race slot changes with the racing calendar, not with who is looking." /%}
+{% comparePair layout="stack" sides=[{label: "Group 1 coming up", image: "/images/case-studies/punters-homepage/races-with-g1.webp", width: 1400, height: 534, alt: "The race area with a Group 1 coming up: one row of Next To Jump races, then the Featured G1 card for the Melbourne Cup with Form, Event Details, an add to calendar icon and a live countdown.", notes: ["One row of Next To Jump, then the Featured G1 card."]}, {label: "No Group 1 coming up", image: "/images/case-studies/punters-homepage/races-no-g1.webp", width: 1400, height: 422, alt: "The race area with no Group 1 coming up: Next To Jump grows to two rows of race cards.", notes: ["Next To Jump grows to two rows, so the slot is never empty."]}] caption="The race slot changes with the racing calendar, not with who is looking." /%}
 
 {% animation src="/images/case-studies/punters-homepage/anim-add-to-calendar.mp4" alt="A pointer clicks the calendar icon on the Melbourne Cup card. An Add to Calendar pop-up opens with the race, Tues 4 Nov 2025 at 3:00pm, the Flemington address, and Google Calendar or Other Calendar. The pointer clicks Google Calendar and the pop-up closes." caption="One click adds the race to your calendar, so the countdown follows you off the site." /%}
 
-### 3. Put every part of the product one tap from the first screen
+### 2. Put every part of Punters one tap from the first screen
 
-Under the race card sits a row of round quick links: Punters+, Bookie Offers, Blackbook, PuntersTV, Forum, Tips Market and Add Tips. Some of these were buried in the nav menus, and the old first screen had no way into most of them. Now someone who came for the news can see the forum and the tips market before they scroll.
+Under the race card sits a row of round quick links: Punters+, Bookie Offers, Blackbook, PuntersTV, Forum, Tips Market and Add Tips. The old first screen had no way into most of them. Now someone who came for the news can see the forum before they scroll.
 
-I chose round icons because they catch the eye and show, at a glance, where you can go and how much Punters has to offer. The most important links carry a small badge, like a notification. The Blackbook badge tells you how many of your saved horses run soon, and one tap shows them all with their races. The Bookie Offers badge flags new offers, which people really do care about, so it had to be up there.
+Small badges work like notifications. The Blackbook badge says how many of your saved horses run soon, and one tap shows them with their races.
 
-The row is also customisable, and that's what makes it more than a menu. It's prime space on the first screen, so as new features, tabs, competitions, events and campaigns come up, we can swap them into the row. A "New" badge introduces them, the same way the other badges flag what's changed. The row grows with the product instead of the product needing a new homepage.
+The row is also customisable: new features, competitions and campaigns can swap in with a New badge, so the row grows with the product instead of needing a new homepage.
 
-**The trade-off:** seven links is a lot to take in on the first screen. Small icons with short labels keep the row reading as a menu, not seven banners fighting for attention.
+{% sectionImage image="/images/case-studies/punters-homepage/race-card-quick-links-desktop.webp" alt="The Featured G1 card for the Melbourne Cup with a countdown of 5 days, 10 hours, 49 minutes, and below it seven round quick links: Punters+, Bookie Offers, Blackbook, PuntersTV, Forum, Tips Market and Add Tips." caption="The race card and quick links, with badges that work like notifications." /%}
 
-{% sectionImage image="/images/case-studies/punters-homepage/race-card-quick-links-desktop.webp" alt="The Featured G1 card for the Melbourne Cup with a countdown of 5 days, 10 hours, 49 minutes, and below it seven round quick links: Punters+, Bookie Offers, Blackbook, PuntersTV, Forum, Tips Market and Add Tips." caption="The race card and quick links. Badges on Bookie Offers and Blackbook work like notifications." /%}
+### 3. One slot, two jobs: show members the day's best pick, teach everyone else
 
-### 4. Show the tools working, and what to look for
+The old tiles only named each tool. I wanted to show people which numbers to look out for.
 
-People had been ignoring the tools because they were hard to understand and looked like nothing they'd seen before. Punters uses far more data than a bookmaker does, so it can offer charts and ratings bookmakers can't. That's the selling point, and it's also why people need more teaching.
+For premium members, the eight tiles became Punters Pick: one module with a tab per tool, each leading with that tool's best reading for today. When a runner rates extremely well, a flame marks it. The flame works the same on every tool, so once people learn it on one, they can read the rest.
 
-The old tiles only named each tool. That wasted prime space and left the work to the user: open the tool, then figure out what it's telling you. We wanted to go a step further than listing which horses are doing well, or explaining what a tool does. We wanted to show people which numbers to look out for.
+{% comparePair sides=[{label: "Predictor: who will win?", image: "/images/case-studies/punters-homepage/pick-tab-predictor.webp", width: 890, height: 556, alt: "Punters Pick on the Predictor tab: the top three runners for Caulfield race 6, rated 100%, 86% and 80%. The 100% runner, Prophet's Daughter, is boxed, with a flame.", notes: ["Look for the runner rated 100%, the strongest chance in the race."], marks: [{box: "2.47 50.72 95.06 12.59"}]}, {label: "Punters' Edge: is the price right?", image: "/images/case-studies/punters-homepage/pick-tab-punters-edge.webp", width: 890, height: 581, alt: "Punters Pick on the Punters' Edge tab: four runners, each with Punters' Price, Punters' Rating, the bookie's odds and an Edge bar. Noble Legend's 18% Edge, the biggest, has the flame and is boxed.", notes: ["Look for the Edge: the gap between Punters' Price and the bookie's odds."], marks: [{box: "50.56 89.16 47.64 8.61"}]}, {label: "Tipper's Edge: what are the best tippers backing?", image: "/images/case-studies/punters-homepage/pick-tab-tippers-edge.webp", width: 890, height: 613, alt: "Punters Pick on the Tipper's Edge tab: four runners, each with Top Tippers, Total Tippers, Tipper's Price, the bookie's odds and an Edge bar. Brazen Brando's 45% Edge, the biggest, has the flame and is boxed.", notes: ["Look for how many of the top tippers are on the horse."], marks: [{box: "51.46 89.72 46.74 8.16"}]}, {label: "Sectionals: who finishes fastest?", image: "/images/case-studies/punters-homepage/pick-tab-sectionals.webp", width: 890, height: 653, alt: "Punters Pick on the Sectionals tab: two races, each with three runners in order of average speed. Teaser's 62.2 km/h, with a flame, is boxed.", notes: ["Look for the highest average speed over the last 800m."], marks: [{box: "2.47 51.15 21.35 9.19"}]}] caption="Punters Pick, one tab per tool. Each tab leads with the one number worth looking at." /%}
 
-So the eight tiles became Punters Pick, one module with a tab for each tool. For premium members, each tab shows that tool's best reading for today, with the number that matters up front. It opens on the tool with the strongest reading that day. When a runner rates extremely well, a flame marks it: this horse is on fire. The flame works the same on every tool, so once people learn it on one, they can read the rest.
-
-{% comparePair sides=[{label: "Predictor: who will win?", image: "/images/case-studies/punters-homepage/pick-tab-predictor.webp", width: 890, height: 556, alt: "Punters Pick on the Predictor tab: the top three runners for Caulfield race 6, rated 100%, 86% and 80%. The 100% runner, Prophet's Daughter, is boxed, with a flame.", notes: ["Look for the runner rated 100%, the strongest chance in the race. The flame marks a clear standout."], marks: [{box: "2.47 50.72 95.06 12.59"}]}, {label: "Punters' Edge: is the price right?", image: "/images/case-studies/punters-homepage/pick-tab-punters-edge.webp", width: 890, height: 581, alt: "Punters Pick on the Punters' Edge tab: four runners, each with Punters' Price, Punters' Rating, the bookie's odds and an Edge bar. Noble Legend's 18% Edge, the biggest, has the flame and is boxed.", notes: ["Look for the Edge: the gap between Punters' Price and the bookie's odds. A big edge means the market may be underrating the horse."], marks: [{box: "50.56 89.16 47.64 8.61"}]}, {label: "Tipper's Edge: what are the best tippers backing?", image: "/images/case-studies/punters-homepage/pick-tab-tippers-edge.webp", width: 890, height: 613, alt: "Punters Pick on the Tipper's Edge tab: four runners, each with Top Tippers, Total Tippers, Tipper's Price, the bookie's odds and an Edge bar. Brazen Brando's 45% Edge, the biggest, has the flame and is boxed.", notes: ["Look for the Edge against the market, and how many of the top tippers are on the horse."], marks: [{box: "51.46 89.72 46.74 8.16"}]}, {label: "Sectionals: who finishes fastest?", image: "/images/case-studies/punters-homepage/pick-tab-sectionals.webp", width: 890, height: 653, alt: "Punters Pick on the Sectionals tab: two races, each with three runners in order of average speed. Teaser's 62.2 km/h, with a flame, is boxed.", notes: ["Look for the highest average speed over the last 800m. Runners are listed fastest first."], marks: [{box: "2.47 51.15 21.35 9.19"}]}] caption="Punters Pick, one tab per tool. Each tab leads with the one number worth looking at." /%}
-
-Tapping a pick opens that race with the tool already open, so people can check the data for themselves. If someone isn't sure what a tool is doing, "What is Predictor?" opens a plain-English explainer right there.
+Tapping a pick opens that race with the tool already open, and "What is Predictor?" opens a plain-English explainer right there. This answered the trust problem: a tile that says "Predictor" asks you to trust it. A pick with a rating and a price shows you why you'd use it.
 
 {% phoneShots shots=[{src: "/images/case-studies/punters-homepage/anim-phone-explainer.mp4", alt: "On mobile, Punters Pick shows Predictor's top three runners for a Caulfield race. A tap on What is Predictor? slides up an explainer: what the Predictor is, how it rates runners from 100% to 0%, and why it's valuable. A tap on the close button slides it away.", label: "Premium members, mobile", chrome: "safari", note: "Tap What is Predictor? and the explainer slides up."}] /%}
 
-This answered the trust problem from the research. A tile that says "Predictor" asks you to trust it. A pick with a rating and a price shows you why you'd use it.
+Guests and Lite members (signed up, not paying) see a tool explainer in the same slot, with a free try on the first three races.
 
-### 5. Teach everyone else what the tools do
+{% animation src="/images/case-studies/punters-homepage/anim-tool-tabs.mp4" alt="The Punters+ Membership explainer on desktop. A pointer clicks from Predictor to Sectionals, where the phone plays a short demo of Sectionals: opening Sort and Filters and choosing a track condition. It then clicks Tipper's Edge and back to Predictor. Each tab shows the tool's name, a one-line description, three benefits, a phone showing the tool, Learn More and Try on First 3 Races." caption="One explainer pattern, one tab per tool." /%}
 
-Guests and Lite members (signed up, but not paying) see a tool explainer in the same slot. It gives a quick snapshot of what the tool does: a phone showing it, three lines on what it's for, and a "Try on First 3 Races" button so they can test it on real races. Each tool has its own tab, so people can compare them without leaving the homepage.
+**The trade-off:** each group gets one module, not two. An early prototype stacked the explainer and a free pick for everyone, and beginners couldn't see how the two related. One module per group keeps the page the same shape for everyone.
 
-{% animation src="/images/case-studies/punters-homepage/anim-tool-tabs.mp4" alt="The Punters+ Membership explainer on desktop. A pointer clicks from Predictor to Sectionals, where the phone plays a short demo of Sectionals: opening Sort and Filters and choosing a track condition. It then clicks Tipper's Edge and back to Predictor. Each tab shows the tool's name, a one-line description, three benefits, a phone showing the tool, Learn More and Try on First 3 Races." caption="One explainer pattern, one tab per tool. In the Sectionals tab, the phone plays a short demo of the tool." /%}
+{% comparePair sides=[{label: "Guests and Lite members", image: "/images/case-studies/punters-homepage/lite-desktop-to-tools.webp", width: 800, height: 1390, alt: "The top of the redesigned desktop homepage, down to the tools slot, as a guest or Lite member sees it, with the tool explainer slot and the Blackbook quick link boxed.", notes: ["A tool explainer, and a free try on the first 3 races."], marks: [{box: "1.25 76.98 72.63 21.15", label: "Tool explainer"}, {box: "39 30.36 8.5 5.47", label: "Blackbook"}]}, {label: "Premium members (paying)", image: "/images/case-studies/punters-homepage/paid-desktop-to-tools.webp", width: 800, height: 1462, alt: "The top of the redesigned desktop homepage, down to the tools slot, as a premium member sees it, with Punters Pick and the Blackbook quick link boxed.", notes: ["Punters Pick: today's top runners from the tools they pay for."], marks: [{box: "1.25 73.19 72.63 25.17", label: "Punters Pick"}, {box: "39 28.86 8.5 5.2", label: "Blackbook"}]}] caption="One layout, two states. The tool slot changes with membership." /%}
 
-**The trade-off:** one slot with two jobs. Premium members need something useful today, and everyone else needs to learn what the tools are before they'd pay for them. Giving each group its own module in the same place keeps the page the same shape for everyone.
+### 4. Give the news a real hierarchy
 
-{% phoneShots shots=[{src: "/images/case-studies/punters-homepage/phone-lite-tools.webp", alt: "The Our Tools module on mobile for Lite members: Predictor, Punters' Edge and Tipper's Edge tabs, a phone mock-up of Predictor's settings, three benefit lines, Learn More and Try on First 3 Races.", label: "Guests and Lite members", chrome: "safari", nav: "web", note: "An explainer and a free trial on real races."}, {src: "/images/case-studies/punters-homepage/phone-paid-tools.webp", alt: "The Punters Pick module on mobile for premium members: the same tabs, with Predictor's top three runners for a Caulfield race, their odds and ratings.", label: "Premium members", chrome: "safari", nav: "web", note: "The day's best pick, with odds and ratings."}] caption="Same place on the page: an explainer for people still learning the tools, the best pick for people who pay for them." /%}
-
-### 6. Give the news a real hierarchy
-
-The old news section was a flat list with no clear lead story, and it didn't feel like a news site. The new layout leads with one big story, then mixes larger and smaller cards, with labels like Breaking News, Live and Exclusive. It reads like a front page.
-
-It also gave the journalists some control. They choose which story sits in which position, so the newsroom decides what leads, not a fixed list sorted by time. Position drives clicks, so putting the right story in the lead spot lifts traffic and keeps people reading longer.
+The old news section was a flat list with no lead story. The new layout leads with one big story, then mixes larger and smaller cards with labels like Breaking News, Live and Exclusive. Journalists choose which story sits where, so the newsroom decides what leads, not a list sorted by time.
 
 {% sectionImage image="/images/case-studies/punters-homepage/news-layout-desktop.webp" alt="The Latest News section on desktop: a lead story with a large image and a Breaking News label, then a second large story marked Live, and smaller cards marked Exclusive and Updated." caption="One lead story, then a mix of large and small cards, each with a label." /%}
 
-### 7. Build the page from modules, so it can change without a redesign
+### 5. Build the page from modules, with a fixed place for every team
 
-Instead of one fixed layout, the homepage is a stack of blocks: racing, news, international news like Hong Kong News, tools, Trending Today, Punters Shorts, video, podcasts and our shows, the Top Tipsters leaderboard, a full section for upcoming Group 1 races, and Live Community Chat.
+Instead of one fixed layout, the homepage is a stack of blocks: racing, news, tools, Trending Today, shorts, shows, Top Tipsters, Group 1 races and Live Community Chat. Each comes from the design system, so the page can be reordered without a redesign.
 
-Some blocks are there to reward scrolling. Trending Today shows Most Blackbooked and Most Tipped horses, plus popular tips and offers. That information only lives further down the page, so people who scroll get something they can't get at the top. Live Community Chat used to sit on a separate page, and a lot of people didn't know it existed. Now it's on the homepage. Each block has one job and comes from the design system. The page can be reordered or tuned without starting again.
+Some blocks are locked because people rely on them or the business depends on them: Next To Jump, the quick links, news, Top Bookmakers, Live Community Chat and every ad slot. That gave sales fixed spots, so every placement is planned, not squeezed in. With SEO, we agreed what had to stay above the fold for Google. Everything else can move, or come off the page for a while, like the Group 1 section in a quiet month.
 
-Some blocks are locked. Next To Jump, the quick links, the news, the marketing banner carousel and Top Bookmakers always stay where they are, because people rely on them and the business depends on them. So do the ad slots: the banner ad above the marketing carousel, the MREC (a medium rectangle ad) above Top Bookmakers, the ad break under the top section, and a sponsor banner above the ad break when there is one, like the Queensland Racing Carnival. Hong Kong News can move, but it never comes off the page. In the right rail beside the lower blocks, Live Community Chat is locked too. When there's room under it, the rail takes extra blocks that change: a tipping competition, or a podcast. Everything else can move up or down, or come off the page for a while, like the Group 1 section in a quiet month.
+Some blocks reward scrolling. Most testers didn't know Punters had a video section, so the shows now sit on the homepage, each tagged with who it's for. Live Community Chat used to live on a separate page. Now it's here, and guests who try it meet a sign-up wall at that moment, not before.
 
-{% animation src="/images/case-studies/punters-homepage/anim-modules.mp4" alt="A diagram of the homepage as blocks, in Punters greens, cycling through three example layouts: a normal race day, Group 1 week with a carnival sponsor, and community first. Locked blocks in dark green with a padlock stay in place: the marketing banner carousel, Next To Jump, quick links, Latest News, Top Bookmakers and Live Community Chat. Grey ad slots are locked too: the top banner ad above the marketing carousel, the MREC above Top Bookmakers, the ad break under the top section, and the Queensland Racing Carnival sponsor banner above the ad break when it runs. Hong Kong News, in light green with a pin, moves between layouts but never leaves. The white blocks, such as Punters Pick, Trending Today, Punters Shorts, Top Tipsters, Forum, Shows and Upcoming Group 1 Races, slide up or down or come off the page. In the right rail, Live Community Chat is locked at the top, and a Tipping Competition or the Punters Podcast swaps in under it when there's room." caption="Three example layouts. The locked blocks never move; the rest can." /%}
+{% animation src="/images/case-studies/punters-homepage/anim-modules.mp4" alt="A diagram of the homepage as blocks, in Punters greens, cycling through three example layouts: a normal race day, Group 1 week with a carnival sponsor, and community first. Locked blocks in dark green with a padlock stay in place: the marketing banner carousel, Next To Jump, quick links, Latest News, Top Bookmakers and Live Community Chat. Grey ad slots are locked too. Hong Kong News, in light green with a pin, moves between layouts but never leaves. The white blocks, such as Punters Pick, Trending Today, Punters Shorts, Top Tipsters, Forum, Shows and Upcoming Group 1 Races, slide up or down or come off the page." caption="Three example layouts. The locked blocks never move; the rest can." /%}
 
-It's also the groundwork for personalisation. The same layout already swaps blocks by membership tier and by the racing calendar. Swapping them by what each person reads and bets on is the next step.
+{% animation src="/images/case-studies/punters-homepage/anim-signup-wall.mp4" alt="A guest scrolls to Live Community Chat and clicks Sign Up to Chat. The page dims and a sign-up wall opens: Sign up to use Community Live Chat, three benefits, Sign Up for Free and a Login link, beside a phone showing the tips page. The pointer then closes it." caption="The sign-up wall, at the moment a guest reaches for chat." /%}
 
-### 8. Give every team a fixed place in the layout
+It's also the groundwork for personalisation. The page already swaps blocks by membership and by the racing calendar. Swapping them by what each person reads is the next step.
 
-The page splits into a wide left column and a right rail. Editorial and tools take the left. Ads and partners sit in fixed spots: a banner ad above the header, a banner carousel at the top for our own marketing, ad blocks in the right rail, a ranked Top Bookmaker list and banners between sections. Sales always knows where its placements live. Ads still sit among the news, and some campaigns run pop-up ads, sometimes the moment someone lands on the site. The fixed spots don't stop that, but they mean every placement is planned rather than squeezed in.
+Mobile web follows the same order in one column, so someone who switches between phone and laptop finds things in the same place.
 
-With SEO, the conversation was about what had to stay above the fold, so the first screen kept what Google needed to crawl and track.
+{% animation src="/images/case-studies/punters-homepage/anim-scroll-desktop-mobile.mp4" alt="The whole redesigned homepage scrolling on desktop and on a phone side by side, in step, pausing on each stretch. Both pass through the same blocks in the same order: the Punters TV banner, Next To Jump, the Melbourne Cup card, quick links, news, the tool explainer, the Queensland Racing Carnival, Trending Today, Punters Shorts, videos, Hong Kong News, Top Tipsters, Forum, Shows and Upcoming Group 1 Races. On desktop, Top Bookmakers sticks to the top of the right rail, then Live Community Chat takes over. On the phone, the Punters top nav hides while scrolling down, the bottom nav stays, and everything comes back when it scrolls up." caption="Desktop and mobile web scroll through the same blocks in the same order." /%}
 
-### 9. Ask guests to sign up only when they reach for something
+## What Testing Showed
 
-Guests can read the whole page. When they try a members feature, like Live Community Chat, a sign-up wall lists what they get and offers Sign Up for Free or Login. The ask comes at the moment they want something, not before.
+Five people tested the wireframes. They could explain what was on screen, completed the flows, and found their way into areas they hadn't used before. They also enjoyed the Punters Picks.
 
-{% animation src="/images/case-studies/punters-homepage/anim-signup-wall.mp4" alt="A guest scrolls to Live Community Chat and clicks Sign Up to Chat. The page dims and a sign-up wall opens: Sign up to use Community Live Chat, three benefits, Sign Up for Free and a Login link, beside a phone showing the tips page. The pointer then closes it." caption="Guests meet the sign-up wall only when they try a members feature." /%}
+One section didn't work: the stacked explainer and free pick (decision 3). We pulled it back to one module per group.
 
-### 10. Keep the same order on mobile web
+{% sectionImage image="/images/case-studies/punters-homepage/early-explainer-and-pick-mobile.webp" alt="An early mobile prototype of the tools section. On the left, the explainer is hidden and Today's Free Top Pick for Predictor shows below the tool tabs. On the right, the explainer is shown above the same pick: a phone mock-up, a description of Predictor, Learn More and Get Access on All Races." caption="Early prototype: explainer and free pick stacked." /%}
 
-Mobile web follows the same order in one column. The quick links become a row you swipe, the tool module becomes "Our Tools" with the same tabs, and a bottom tab bar holds News, Races, Tips, Results and Menu. Someone who switches between their phone and laptop finds things in the same place.
+Testing also showed how much teaching the tools still need. Some tool names confused people. That's work for the next round.
 
-{% phoneShots shots=[{src: "/images/case-studies/punters-homepage/phone-lite-first-screen.webp", alt: "The first screen of the mobile homepage: the Punters header, a banner ad, the Punters TV carousel, a swipeable row of round quick links, the Next To Jump race strip and the top of the Featured G1 card.", label: "Mobile web", chrome: "safari", nav: "web", note: "Racing and the quick links make the first screen, as on desktop."}] /%}
+## Launch Plans
 
-{% animation src="/images/case-studies/punters-homepage/anim-scroll-desktop-mobile.mp4" alt="The whole redesigned homepage scrolling on desktop and on a phone side by side, in step, pausing on each stretch. Both pass through the same blocks in the same order: the Punters TV banner, Next To Jump, the Melbourne Cup card, quick links, news, the tool explainer, the Queensland Racing Carnival, Trending Today, Punters Shorts, videos, Hong Kong News, Top Tipsters, Forum, Shows and Upcoming Group 1 Races. On desktop, Top Bookmakers sticks to the top of the right rail, then Live Community Chat takes over. On the phone, Safari's address bar and toolbar tuck away and the Punters top nav hides while scrolling down, the bottom nav stays, and everything comes back when it scrolls up." caption="Desktop and mobile web scroll through the same blocks in the same order. The right rail sticks on desktop, and the bottom nav stays on mobile." /%}
+We planned a staggered release, so a smaller group would see the new homepage first and we could act on their feedback before everyone got it. New sections teach themselves the first time someone reaches them, not all at once on landing.
 
-### Testing showed one new idea at a time was enough
-
-At least five people tested the wireframes. They could explain what was on screen, they completed the flows, and they found their way into areas they hadn't used before. They also enjoyed seeing the Punters Picks.
-
-One section didn't work. An early version stacked the tool explainer and a free top pick together. For beginners on mobile, there was no clear link between the two, and both were new to them, so the pair was confusing. We pulled it back to one module per group: the explainer for guests and Lite members, Punters Pick for premium members.
-
-Testing also confirmed how much teaching the tools still need. Many people didn't understand what each tool did, and some of the tool names were confusing. That's work for the next round.
-
-{% sectionImage image="/images/case-studies/punters-homepage/early-explainer-and-pick-mobile.webp" alt="An early mobile prototype of the tools section. On the left, the explainer is hidden and Today's Free Top Pick for Predictor shows below the tool tabs. On the right, the explainer is shown above the same pick: a phone mock-up, a description of Predictor, Learn More and Get Access on All Races." caption="An early prototype stacked the explainer and a free pick. Beginners couldn't see how the two related, so we kept one per group." /%}
-
-One more lesson from testing: some participants weren't who they said they were. A few had lied on the screener to get in. Racing punters are a narrow group, which makes screening harder, and next time I'd write tighter screener questions.
-
-## Launch Expectations
-
-The homepage was designed to ship, but the project has been delayed. It hasn't launched, so there are no results to show yet.
-
-Testing is the early signal. People completed the flows, explored new parts of the site and enjoyed the Punters Picks. That's a strong start, and it's what we'd expect to see from the wider audience at launch.
-
-### How we planned to launch it
-
-We planned a staggered release, so a smaller group would see the new homepage first and we could act on their feedback before everyone got it.
-
-The new sections teach themselves with on-platform tutorials, using progressive disclosure: each one explains itself the first time someone reaches it, not all at once on landing. That covers what's new: Punters Pick, Trending Today, the Group 1 section, the tool explainers and the membership sign-up screens. They're fairly intuitive, but they're also where people learn what Punters+ can do for them, so it's worth the short lesson.
-
-The rest of the lower page is familiar, just cleaner. Top Tipsters was there before. So was the forum, but you couldn't see how busy it was. The shows are the other quiet win. Most testers didn't know Punters had a video section, so putting the shows on the homepage teaches them it exists. Each show has its own angle and audience: international racing, Hold All Tickets for domestic previews of the big races coming up, shows on the betting tools, and beginner-friendly ones. That also makes each show easier to sell to a partner. Each show card now carries a tag, like International racing or Beginner friendly, so people can see who it's for at a glance.
-
-### Metrics we'll track
-
-We'll keep the list short and watch the six numbers that matter most. An engaged user is someone who spends more than 30 seconds on the page and visits more than three pages.
+An engaged user spends 30+ seconds on the page and visits 3+ pages. These are the numbers we'd watch:
 
 | Metric | What we expect | Why |
 | :-- | :-- | :-- |
-| Engaged users and bounce rate | More engaged users, fewer bounces | People find their races straight away, then have more to explore |
-| Tool adoption | Up | A pick opens the race with the tool already open, so people can check the data themselves |
-| Quick link clicks, Bookie Offers first | Up | Badges work like notifications, and offers are what people care about most |
-| Lite members who try a tool, then pay | Up | "Try on First 3 Races" should turn curiosity into Punters+ memberships |
-| Return visits | Up, especially on big race days | Calendar reminders and Blackbook badges give people a reason to come back |
-| Scroll depth | Deeper | Trending Today, shows and chat reward people who keep going |
+| Engaged users and bounce rate | More engaged, fewer bounces | Races up top, more to explore below |
+| Tool adoption | Up | A pick opens the race with the tool open |
+| Quick link clicks | Up | Every part of Punters on the first screen |
+| Lite members who try a tool, then pay | Up | "Try on First 3 Races" |
+| Return visits | Up on big race days | Calendar reminders and Blackbook badges |
+| Scroll depth | Deeper | Trending Today, shows and chat reward scrolling |
 
 ## Top Takeaways
 
-- **A homepage belongs to everyone, so alignment is the work.** More of this project went into getting a big group to agree on what the page was for than into the layouts. Once that was settled, the design calls got much easier.
-- **Show the product, don't name it.** A tile that says "Predictor" asks for trust. A pick with a rating and a price earns it.
-- **Data shows what people do, feedback shows why.** The heatmaps showed the one-track flow. Interviews showed people liked that track and didn't know what else was there. Either one alone would have pointed to the wrong fix.
-- **Data-heavy products need teaching built in.** Punters can show more than a bookmaker can, but only if people understand it. Every tool on the homepage needs to explain itself.
-- **Test the idea everyone loves.** Personalisation had the whole room behind it. Putting a real version in front of users showed it wasn't what they needed yet.
-- **Screen your participants hard.** In a niche audience, a loose screener lets the wrong people in, and their feedback can look just as confident as the real thing.
-- **Add new things in between familiar ones.** Keeping the races where people expected them earned the room to add quick links, badges and new modules around them.
-- **Design for where the product is heading.** Modules let the page work now and grow into personalisation. Swapping the tool module by tier is the first small step.
+- **A homepage belongs to everyone, so alignment is the work.** More of this project went into agreeing what the page was for than into the layouts.
+- **Data shows what people do, feedback shows why.** Heatmaps showed the one-track routine. Interviews showed people liked that track and didn't know what else was there. Either alone would have pointed to the wrong fix.
+- **Test the idea everyone loves.** Personalisation had the whole room behind it. A real version in front of users showed it wasn't what they needed yet.
+- **Screen your participants hard.** A few testers had lied on the screener to get in. In a niche audience, the wrong people's feedback looks just as confident as the real thing. Next time I'd write tighter screener questions.

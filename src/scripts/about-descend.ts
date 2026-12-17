@@ -233,6 +233,12 @@ export function initAboutDescend(root: HTMLElement): () => void {
   if (document.readyState === 'complete') refresh();
   else window.addEventListener('load', refresh, { once: true });
   for (const img of root.querySelectorAll('img')) if (!img.complete) img.addEventListener('load', refresh, { once: true });
+  // the work section above changes height when its tabs switch (Branding is shorter than Product design): the scene's
+  // start and end, and the walls' box, have to follow it (Ed, round 18)
+  window.addEventListener('work:resized', refresh);
 
-  return () => mm.revert();
+  return () => {
+    window.removeEventListener('work:resized', refresh);
+    mm.revert();
+  };
 }

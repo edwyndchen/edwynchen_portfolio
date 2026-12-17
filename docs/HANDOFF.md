@@ -256,7 +256,7 @@ latency, plus GPU load that hurts weaker devices. Fixes:
 
 - "Fixing the Page Punters Skipped" published in three commits: de1af73 (rounds 16 and 17), 07fab30 (racing terms in plain English, odds button before/after, decision 6 split) and 14735a3 (sharp 4x odds images with red up and green down trend arrows, matching web and iOS runner rows, revenue line in the overview, iOS Exposay row fixed).
 - The odds Before image is a vector rebuild in Figma of the old row, not a capture. Ed has not yet confirmed showing it.
-- Decision 7 trade-off added 2026-12-13 (not yet published). Open: the PDF deck is behind the site.
+- Published 2026-12-14 in 4ec59a1: decision 7 trade-off, decision 8 expanded to cover Punters+ education (desktop and mobile locked and unlocked screens), decision 9 web and iOS phones matched, and the index phone's Safari bars hide on scroll. Open: the PDF deck is behind the site.
 - How to write and polish case studies (titles, figures, Figma export, publish routine) now lives in the `portfolio-case-study` skill (`~/.claude/skills/portfolio-case-study/SKILL.md`).
 - Never commit the unfinished `punters-homepage-redesign.mdoc`, its image folder or `top-bookmakers.webp`.
 
@@ -296,3 +296,4 @@ Two cloud walls close over the end of the case studies, part on scroll (pinned s
 - Art rules from rounds 3 to 9: illustrations must read as drawn (every part outlined, never photographic); all About outfits keep the same figure size; only ribbons, water and the thin outer edge of sleeves and hems ripple (bodies masked out via painted maps in `art/round3/wind-maps.mjs`), and ribbons stream dramatically while he moves; Ed is already there behind the clouds and revealed as they open, never popping in after; gradients only on the very back layer, never on a peak or anything in front; nothing is ever clipped; hero layers start high and apart, then flatten as you scroll down; any new scene or creature matches the hero's bold cobalt and the About figures' style; seal impressions are round, opaque, tilted right and about 95% clean.
 - Motion rule (Ed, rounds 10 and 11): motion is gradual and smooth, never abrupt; no jumps or cuts, no lingering pauses, and small over big (a quick flick, not a swing).
 - Higgsfield: Seedream 5.0 Pro for landscape/cloud art (reference the approved hero `7fe457e1`), Nano Banana for Ed's likeness. Local images upload via `media_upload` + curl PUT (header `If-None-Match: *`), since the upload widget doesn't render in the Code tab.
+- Publishing rule (Ed, 2026-12-15): when the repo holds other unfinished work (drafts, other sessions' changes), publish only the files for the current request. Build that exact set in a clean copy first, and leave everyone else's changes uncommitted.

@@ -202,15 +202,31 @@ const tabs = [
     if (nav) { const setH = () => root.style.setProperty('--nav-h', `${nav.offsetHeight}px`); setH(); new ResizeObserver(setH).observe(nav); }
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     let current = 0;
+    let moved = 0;
     const fit = () => {
       const list = panels[current].querySelector<HTMLElement>('.work__list');
       if (list) {
         list.style.paddingBottom = '0px';
-        const lowest = Math.max(...[...list.children].map((li) => li.getBoundingClientRect().bottom));
-        list.style.paddingBottom = `${Math.max(0, Math.ceil(lowest - list.getBoundingClientRect().bottom))}px`;
+        // measured from the layout, not the screen: the cards are mid-way through their scroll reveal (risen 140px)
+        // until they're in view, and counting that made the section's height, and the About scene under it, depend on
+        // how far down you were when the tab changed (Ed, round 18). Only the right column's CSS drop counts.
+        const drop = (li: Element) => Number.parseFloat(getComputedStyle(li).translate.split(' ')[1] ?? '0') || 0;
+        const lowest = Math.max(...[...list.children].map((li) => (li as HTMLElement).offsetTop + (li as HTMLElement).offsetHeight + drop(li)));
+        list.style.paddingBottom = `${Math.max(0, Math.ceil(lowest - (list.offsetTop + list.offsetHeight)))}px`;
       }
       track.style.height = `${panels[current].offsetHeight + 12}px`;
     };
+    // the page below moves when the track changes height (the tabs' panels differ): once its height has settled, tell
+    // the About scene to re-measure, or its clouds and Ed play out of step with the scroll (Ed, round 18). Watched on
+    // the track's real size, so it waits out the height transition however long that takes.
+    let lastH = track.offsetHeight;
+    new ResizeObserver(() => {
+      const h = track.offsetHeight;
+      if (h === lastH) return;
+      lastH = h;
+      clearTimeout(moved);
+      moved = window.setTimeout(() => window.dispatchEvent(new CustomEvent('work:resized')), 120);
+    }).observe(track);
     const select = (i: number, focus = false) => {
       current = i;
       tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
@@ -218,9 +234,13 @@ const tabs = [
       if (focus) tabs[i].focus();
       fit();
     };
+    // where a tab click is sliding the track to; until it gets there, the settle check below leaves the choice alone
+    // (on a slow frame it read the half-way slide as the old panel and flipped the tab back, Ed round 18)
+    let target: number | null = null;
     const go = (i: number, focus = false) => {
       select(i, focus);
-      track.scrollTo({ left: panels[i].offsetLeft - panels[0].offsetLeft, behavior: reduce.matches ? 'auto' : 'smooth' });
+      target = panels[i].offsetLeft - panels[0].offsetLeft;
+      track.scrollTo({ left: target, behavior: reduce.matches ? 'auto' : 'smooth' });
     };
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => go(i));
@@ -238,6 +258,10 @@ const tabs = [
       clearTimeout(settle);
       settle = window.setTimeout(() => {
         const x = track.scrollLeft;
+        if (target !== null) {
+          if (Math.abs(x - target) > 2) return;
+          target = null;
+        }
         let best = 0;
         panels.forEach((p, k) => { if (Math.abs(p.offsetLeft - panels[0].offsetLeft - x) < Math.abs(panels[best].offsetLeft - panels[0].offsetLeft - x)) best = k; });
         if (best !== current) select(best);
