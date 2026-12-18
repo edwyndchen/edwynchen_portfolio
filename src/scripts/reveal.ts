@@ -24,7 +24,9 @@ export function initReveals(): void {
       });
       gsap.utils.toArray<HTMLElement>('[data-reveal-on-scroll]').forEach((el, i) => {
         const lag = wide && i % 2 === 1 ? REVEAL.lag : 0;
-        gsap.fromTo(el, { y: REVEAL.rise, opacity: 0 }, {
+        // phones: no rise, only the fade, so the cards scroll with the page and the sticky tabs (Ed, 18 Dec 2026: rising
+        // cards slid up faster than the tabs and met them in a hard line)
+        gsap.fromTo(el, { y: wide ? REVEAL.rise : 0, opacity: 0 }, {
           y: 0, opacity: 1, ease: 'none',
           scrollTrigger: { trigger: el, start: `top bottom-=${lag}`, end: `top ${REVEAL.settle}-=${lag}`, scrub: REVEAL.scrub },
         });

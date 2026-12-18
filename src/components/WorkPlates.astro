@@ -80,12 +80,15 @@ const tabs = [
      first background is the fallback for browsers without color-mix. */
   .work__bar::after {
     content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: var(--space-xl); pointer-events: none;
+    /* only once the bar is stuck under the nav: before that the posts scroll with it and there's nothing to soften */
+    opacity: 0; transition: opacity var(--dur-fast, 0.2s) var(--ease-standard);
     background: linear-gradient(var(--surface-page), transparent);
     background: linear-gradient(var(--surface-page) 0%, color-mix(in srgb, var(--surface-page) 85%, transparent) 30%,
       color-mix(in srgb, var(--surface-page) 40%, transparent) 65%, color-mix(in srgb, var(--surface-page) 0%, transparent) 100%);
   }
   /* once the About clouds reach it, the bar slides up and away (Ed, round 17: it hung over the parting clouds with a
      strip of page colour and an odd fade) */
+  .work__bar.is-stuck::after { opacity: 1; }
   /* Only the tabs slide, never the bar: the script measures the bar to decide when to hide it, and moving the bar
      moved the measurement, so on a slow scroll it flipped on and off every pixel (Ed, 18 Dec 2026: jitter, stuck). */
   .work__bar { transition: opacity var(--dur-med) var(--ease-standard), visibility 0s; }
@@ -111,7 +114,9 @@ const tabs = [
   .work__track {
     position: relative; z-index: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; column-gap: var(--space-l); align-items: start;
     /* no swiping between the two (Ed, round 15): only the tabs move it */
-    overflow-x: hidden; touch-action: pan-y; scroll-snap-type: x mandatory; scrollbar-width: none;
+    /* overflow-y hidden, never auto: cards rising in (reveal.ts) hang below the track for a moment, and with auto the
+       wheel scrolled the cards inside the track instead of the page: a stall and a wobble (Ed, 18 Dec 2026) */
+    overflow-x: hidden; overflow-y: hidden; touch-action: pan-y; scroll-snap-type: x mandatory; scrollbar-width: none;
     /* room for the plates' focus ring inside the scroller's clip */
     padding: 6px; margin: -6px; margin-top: calc(var(--space-l) - 6px); transition: height var(--dur-med) var(--ease-standard);
   }
@@ -289,6 +294,9 @@ const tabs = [
         // a few px of give either side of the line, so a slow scroll or a touch wobble can't flicker it
         const gone = bar.classList.contains('is-gone'), give = gone ? 8 : 0;
         bar.classList.toggle('is-gone', edge < foot + give || bottom <= 0);
+        // stuck: the bar has left its own place in the section and is holding under the nav
+        // (its negative top margin collapses through the section body, so at rest their tops match)
+        bar.classList.toggle('is-stuck', bar.getBoundingClientRect().top - bar.parentElement!.getBoundingClientRect().top > 1);
       };
       const queue = () => { if (!raf) raf = requestAnimationFrame(check); };
       window.addEventListener('scroll', queue, { passive: true });
