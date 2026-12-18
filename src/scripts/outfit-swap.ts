@@ -28,6 +28,8 @@ export const PUFF_LAYOUT: [number, number, number][] = [
 ];
 /** The clouds the puff uses, in order (the curled hero set, public/hero/cloud-x*.webp); repeated round the layout. */
 export const PUFF_CLOUDS = ['x11', 'x6', 'x3', 'x2', 'x13', 'x1', 'x10', 'x9', 'x12'];
+/** How much of a cloud's half-width may hang past the figure's side (its painted edge is soft and mostly empty). */
+export const PUFF_EDGE = 0.45;
 /** Seconds between one cloud bursting out and the next. */
 export const PUFF_STAGGER = 0.008;
 /** Seconds into the puff: when the outfit changes (every cloud is in place) and when the clouds start to clear. */
@@ -73,16 +75,23 @@ export function initOutfitSwap(button: HTMLButtonElement): () => void {
     }
     clouds.forEach((c, i) => {
       const [px, py, size] = PUFF_LAYOUT[i % PUFF_LAYOUT.length];
-      const x = px * w, y = py * h, flip = i % 2 ? -1 : 1;
+      const flip = i % 2 ? -1 : 1;
+      // kept over his body (Ed, 18 Dec 2026: the puff ran off the right of the page): no cloud's middle sits further
+      // out than the figure's edge less most of its own half-width (the paintings have soft, empty margins)
+      const room = Math.max(0, w / 2 - size * w * PUFF_EDGE);
+      const x = gsap.utils.clamp(-room, room, px * w), y = py * h;
       c.style.width = `${size * 100}%`;
-      // every other cloud faces the other way, so the tails don't all trail left
-      c.style.scale = flip < 0 ? '-1 1' : '';
+      // every other cloud faces the other way, so the tails don't all trail left. Done with GSAP's scaleX, never the
+      // CSS scale property: that one is applied after the centring translate, so it flipped the cloud a whole width
+      // to the right (from the second tap on, once GSAP had stopped clearing it)
+      c.style.scale = '';
       // each billow bursts out already solid (opaque within 0.06s), so he is never seen through a half-formed cloud
       tl.fromTo(c,
-        { xPercent: -50, yPercent: -50, x: x * 0.35, y: y * 0.35, scale: 0.5, rotation: flip * 12 },
-        { x, y, scale: 1, rotation: 0, duration: 0.3, ease: 'power3.out' }, i * PUFF_STAGGER)
+        { xPercent: -50, yPercent: -50, x: x * 0.35, y: y * 0.35, scaleX: flip * 0.5, scaleY: 0.5, rotation: flip * 12 },
+        { x, y, scaleX: flip, scaleY: 1, rotation: 0, duration: 0.3, ease: 'power3.out' }, i * PUFF_STAGGER)
         .fromTo(c, { opacity: 0 }, { opacity: 1, duration: 0.06, ease: 'none' }, i * PUFF_STAGGER)
-        .to(c, { x: x * 1.8 + flip * w * 0.05, y: y * 1.5 - h * 0.05, scale: 1.25, opacity: 0, duration: 0.8, ease: 'power1.in' }, PUFF_CLEAR + (i % 10) * 0.02);
+        // clearing: they lift and thin away, spreading only a little sideways, so they stay over him
+        .to(c, { x: x * 1.15, y: y * 1.3 - h * 0.08, scaleX: flip * 1.12, scaleY: 1.12, opacity: 0, duration: 0.8, ease: 'power1.in' }, PUFF_CLEAR + (i % 10) * 0.02);
     });
     // fully covered: he steps out of sight, changes under the cloud (the cover holds until the new painting is
     // decoded), and only reappears as the billows thin away, so he is never glimpsed through them
