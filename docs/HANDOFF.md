@@ -297,3 +297,10 @@ Two cloud walls close over the end of the case studies, part on scroll (pinned s
 - Motion rule (Ed, rounds 10 and 11): motion is gradual and smooth, never abrupt; no jumps or cuts, no lingering pauses, and small over big (a quick flick, not a swing).
 - Higgsfield: Seedream 5.0 Pro for landscape/cloud art (reference the approved hero `7fe457e1`), Nano Banana for Ed's likeness. Local images upload via `media_upload` + curl PUT (header `If-None-Match: *`), since the upload widget doesn't render in the Code tab.
 - Publishing rule (Ed, 2026-12-15): when the repo holds other unfinished work (drafts, other sessions' changes), publish only the files for the current request. Build that exact set in a clean copy first, and leave everyone else's changes uncommitted.
+
+## 18 Dec 2026 (commit 30e0ac2, not yet pushed)
+
+- Card to case study: the clicked card's picture flies into the case's top image over the brush transition. Shared name `case-cover`, set only on that card (`data-cover`) and the hero (`data-cover-target`) by the inline script in BaseLayout; styles in `src/styles/cover-transition.css`. A card off screen, reduced motion or Pause motion: brush only. Works because every case's hero is its cover; a case with its own `hero` will cross-fade between the two.
+- Work tabs: the hide near About used to translate the bar itself, which moved the measurement and flickered every pixel on slow scrolls. Now only `.work__tabs` slides, with 8px of give. The fade under the bar is taller (`--space-xl`) and eased.
+- Phone brands window: `art/round19/window-3x2.mjs` builds one mitred middle bar from the painted post (1227x780, rows at 69 and 440). Old one in `art/round19/window-3x2-before.webp`.
+- Form guide retitled "Winning Back Punters' Busiest Page". "Mobile web" dropped from every case's platforms.
