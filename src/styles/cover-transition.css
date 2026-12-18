@@ -1,0 +1,19 @@
+/* The clicked case study card's picture grows into the case study's top image (Ed, 18 Dec 2026), riding above the
+   brush transition (brush-transition.css). The name is set only on that one card and the hero, by the inline script
+   in BaseLayout. It moves a touch faster than the brush, so it has landed before the new page is painted in around it. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(case-cover) {
+    animation-duration: 0.85s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1);
+    /* the hero multiplies onto the paper; over the brush's cobalt that would turn it near black mid-flight */
+    mix-blend-mode: normal !important; overflow: clip;
+  }
+  /* the card's picture stays solid underneath while the hero fades in over it, so it never looks washed out mid-flight */
+  ::view-transition-old(case-cover), ::view-transition-new(case-cover) {
+    height: 100%; object-fit: cover; mix-blend-mode: normal; animation-timing-function: ease;
+  }
+  ::view-transition-new(case-cover) { animation-duration: 0.45s; }
+  ::view-transition-old(case-cover) { animation-duration: 0.3s; animation-delay: 0.5s; animation-fill-mode: both; }
+}
+html.motion-paused::view-transition-group(case-cover),
+html.motion-paused::view-transition-old(case-cover),
+html.motion-paused::view-transition-new(case-cover) { animation: none; }

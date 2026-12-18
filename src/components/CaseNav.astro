@@ -16,7 +16,7 @@ const items = (prev.id !== next.id ? [['Previous', prev], ['Next', next]] : [['N
       <li>
         <Plate as="article" class="casenav__card">
           {item.data.cover && (
-            <div class="casenav__media"><img src={item.data.cover} alt="" width="800" height="450" loading="lazy" decoding="async" /></div>
+            <div class="casenav__media" data-cover><img src={item.data.cover} alt="" width="800" height="450" loading="lazy" decoding="async" /></div>
           )}
           <p class="label casenav__meta" data-dir={label}>{label}{item.data.discipline && DISCIPLINE_LABEL[item.data.discipline] ? ` · ${DISCIPLINE_LABEL[item.data.discipline]}` : ''}</p>
           <h3><a href={`/work/${item.id}/`} rel={label === 'Previous' ? 'prev' : 'next'}>{item.data.title}</a></h3>

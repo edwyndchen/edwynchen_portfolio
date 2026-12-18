@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/brush-transition.css';
+import '../styles/cover-transition.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Intro from '../components/Intro.astro';
@@ -30,6 +31,37 @@ const { title, description, noindex = false } = Astro.props;
           // fail-safe: if the script never runs, the doors still get out of the way
           setTimeout(function () { r.classList.remove('intro'); }, 8000);
         }
+      } catch (e) {}
+      // A case study card's picture grows into the case study's top image (Ed, 18 Dec 2026). Only the clicked card's
+      // picture and the case's hero share a view-transition name, so the browser flies one into the other while the
+      // brush paints the rest (styles: src/styles/cover-transition.css). A card off screen just gets the brush.
+      try {
+        var COVER = 'case-cover', KEY = 'case-cover';
+        addEventListener('pageswap', function (e) {
+          if (!e.viewTransition || !e.activation || !e.activation.entry) return;
+          var to = new URL(e.activation.entry.url);
+          if (to.origin !== location.origin || !/^\/work\/[^/]+\/$/.test(to.pathname) || to.pathname === location.pathname) return;
+          var link = document.querySelector('article a[href="' + to.pathname + '"]');
+          var media = link && link.closest('article').querySelector('[data-cover]');
+          if (!media) return;
+          var b = media.getBoundingClientRect();
+          if (b.bottom <= 0 || b.top >= innerHeight) return;
+          media.style.viewTransitionName = COVER;
+          sessionStorage.setItem(KEY, to.pathname);
+        });
+        addEventListener('pagereveal', function (e) {
+          var want = null;
+          try { want = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (x) {}
+          if (!e.viewTransition || want !== location.pathname) return;
+          var hero = document.querySelector('[data-cover-target]');
+          if (!hero) return;
+          hero.style.viewTransitionName = COVER;
+          e.viewTransition.finished.finally(function () { hero.style.viewTransitionName = ''; });
+        });
+        // coming back to a page kept in memory (Back button): drop the name, or it would fly in on its own
+        addEventListener('pageshow', function () {
+          document.querySelectorAll('[data-cover]').forEach(function (m) { m.style.viewTransitionName = ''; });
+        });
       } catch (e) {}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />

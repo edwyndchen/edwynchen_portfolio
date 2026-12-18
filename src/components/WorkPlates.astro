@@ -39,7 +39,7 @@ const tabs = [
                   const hover = !pair && s.data.hoverImage;
                   return (
                     <div class="work__frame">
-                      <div class:list={['work__media', { 'work__media--tint': isBranding(s), 'work__media--seq': pair || hover }]}>
+                      <div class:list={['work__media', { 'work__media--tint': isBranding(s), 'work__media--seq': pair || hover }]} data-cover>
                         <img class:list={['work__cover', { 'work__cover--tint': isBranding(s) }]} src={s.data.cover} alt="" width="800" height="450" loading="lazy" />
                         {pair && <img class="work__seq work__seq--before" src={pair.before} alt="" loading="lazy" decoding="async" />}
                         {pair && <img class="work__seq work__seq--after" src={pair.after} alt="" loading="lazy" decoding="async" />}
@@ -76,16 +76,24 @@ const tabs = [
     background: var(--surface-page);
   }
   /* a soft fade under the bar, so posts slide under it instead of meeting a hard edge (Ed, round 15) */
+  /* taller on phones, and eased (Ed, 18 Dec 2026: a busy cover could still read as a hard line under the tabs). The
+     first background is the fallback for browsers without color-mix. */
   .work__bar::after {
-    content: ''; position: absolute; left: 0; right: 0; top: 100%; height: var(--space-l); pointer-events: none;
-    background: linear-gradient(var(--surface-page), color-mix(in srgb, var(--surface-page) 0%, transparent));
+    content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: var(--space-xl); pointer-events: none;
+    background: linear-gradient(var(--surface-page), transparent);
+    background: linear-gradient(var(--surface-page) 0%, color-mix(in srgb, var(--surface-page) 85%, transparent) 30%,
+      color-mix(in srgb, var(--surface-page) 40%, transparent) 65%, color-mix(in srgb, var(--surface-page) 0%, transparent) 100%);
   }
   /* once the About clouds reach it, the bar slides up and away (Ed, round 17: it hung over the parting clouds with a
      strip of page colour and an odd fade) */
-  .work__bar { transition: opacity var(--dur-med) var(--ease-standard), translate var(--dur-med) var(--ease-standard), visibility 0s; }
-  .work__bar.is-gone { opacity: 0; translate: 0 -0.75rem; visibility: hidden; pointer-events: none;
-    transition: opacity var(--dur-med) var(--ease-standard), translate var(--dur-med) var(--ease-standard), visibility 0s var(--dur-med); }
-  @media (prefers-reduced-motion: reduce) { .work__bar, .work__bar.is-gone { transition: none; } }
+  /* Only the tabs slide, never the bar: the script measures the bar to decide when to hide it, and moving the bar
+     moved the measurement, so on a slow scroll it flipped on and off every pixel (Ed, 18 Dec 2026: jitter, stuck). */
+  .work__bar { transition: opacity var(--dur-med) var(--ease-standard), visibility 0s; }
+  .work__bar.is-gone { opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity var(--dur-med) var(--ease-standard), visibility 0s var(--dur-med); }
+  .work__bar .work__tabs { transition: translate var(--dur-med) var(--ease-standard); }
+  .work__bar.is-gone .work__tabs { translate: 0 -0.75rem; }
+  @media (prefers-reduced-motion: reduce) { .work__bar, .work__bar.is-gone, .work__bar .work__tabs { transition: none; } }
   .work__tabs {
     position: relative; z-index: 1; display: inline-flex; gap: 4px; padding: 4px;
     border: 1px solid var(--cobalt); border-radius: 999px; background: var(--paper-0);
@@ -278,7 +286,9 @@ const tabs = [
         raf = 0;
         const edge = walls && walls.offsetParent ? walls.getBoundingClientRect().top : about.getBoundingClientRect().top;
         const bottom = bar.getBoundingClientRect().bottom, foot = bottom + bar.offsetHeight * 0.5;
-        bar.classList.toggle('is-gone', edge < foot || bottom <= 0);
+        // a few px of give either side of the line, so a slow scroll or a touch wobble can't flicker it
+        const gone = bar.classList.contains('is-gone'), give = gone ? 8 : 0;
+        bar.classList.toggle('is-gone', edge < foot + give || bottom <= 0);
       };
       const queue = () => { if (!raf) raf = requestAnimationFrame(check); };
       window.addEventListener('scroll', queue, { passive: true });

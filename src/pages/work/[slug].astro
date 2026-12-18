@@ -50,7 +50,7 @@ const overview = d.overview.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean
     <!-- 1. the image, edge to edge -->
     <div class="case-hero">
       {heroSrc
-        ? <img class="case-hero__img" src={heroSrc} alt={heroAlt} width="1600" height="900" fetchpriority="high" />
+        ? <img class="case-hero__img" data-cover-target src={heroSrc} alt={heroAlt} width="1600" height="900" fetchpriority="high" />
         : <PlaceholderFrame id="case-hero" ratio="16 / 9" hint="Add a hero image in Keystatic" />}
     </div>
 

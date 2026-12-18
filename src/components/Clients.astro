@@ -5,9 +5,9 @@ import { clients } from '../data/clients';
 import { webpSize } from '../lib/image-size';
 
 // The panes of the painted window, in its own pixels (public/clients/window.webp, 2400x409; measured from its
-// see-through panes). Phones get one window of two rows of three panes (window-3x2.webp, 1227x748, art/round12/
-// window-3x2.mjs, made from window-3.mjs's three-pane window), the rows sharing a middle rail.
-const W6 = 2400, W3 = 1227, H = 409, H3x2 = 748, ROW_TOPS = [69, 408];
+// see-through panes). Phones get one window of two rows of three panes (window-3x2.webp, 1227x780, art/round19/
+// window-3x2.mjs, made from window-3.mjs's three-pane window), the rows sharing one mitred middle bar (Dec 2026).
+const W6 = 2400, W3 = 1227, H = 409, H3x2 = 780, ROW_TOPS = [69, 440];
 const PANE6 = [76, 468, 858, 1248, 1641, 2030];
 const PANE3 = [76, 468, 857];
 const PANE_W = 294, PANE_TOP = 69, PANE_H = 273;
@@ -68,9 +68,9 @@ const items = clients.map((c, i) => {
     font-family: var(--font-sans); font-weight: var(--fw-bold); font-size: 14cqw; letter-spacing: 0.04em;
     color: var(--text-brand); white-space: nowrap;
   }
-  /* phones: one window, two rows of three panes sharing a middle rail */
+  /* phones: one window, two rows of three panes sharing one middle bar */
   @media (max-width: 39.99rem) {
-    .clients__window { aspect-ratio: 1227 / 748; background: url(/clients/window-3x2.webp) center / 100% 100% no-repeat, var(--surface-raised); }
+    .clients__window { aspect-ratio: 1227 / 780; background: url(/clients/window-3x2.webp) center / 100% 100% no-repeat, var(--surface-raised); }
     .clients__pane { left: var(--mx); top: var(--my); width: var(--mw); height: var(--mh); }
   }
 </style>
