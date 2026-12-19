@@ -75,7 +75,8 @@ describe('costume change', () => {
   it('goes hanfu, Pig, Aquarius and round again', () => {
     expect(nextOutfit('hanfu')).toBe('pig');
     expect(nextOutfit('pig')).toBe('water');
-    expect(nextOutfit('water')).toBe('hanfu');
+    expect(nextOutfit('water')).toBe('fitness');
+    expect(nextOutfit('fitness')).toBe('hanfu');
   });
   it('changes clothes only once every cloud has landed, and before any start to clear', () => {
     const lastLands = (PUFF_LAYOUT.length - 1) * PUFF_STAGGER + 0.3;

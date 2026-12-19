@@ -136,3 +136,8 @@ Hero clouds v3 (more swirls), Seedream off `7fe457e1`: xiangyun `9e43e9ac`, `f28
 - Coffee frames v3 (Ed: three stages, white background, no yawn, always front-facing, same outfit, smooth transitions): frame 4 = `c3ccf379` (the v2 okay A), and Nano Banana Pro expression-only edits of it: 1 `8c6acdb2`, 2 `a46f4ec7`, 3 `bb56eb6e`, 5 `cbccbcdf`, 6 `4ed49fe9`, 7 `7b48a7e7`. Strip `art/round11/frames-v3.png`.
 - Round 11c: coffee cup cursor, Seedream off `7fe457e1`: `66bcd69d` (A, used; cut and recoloured by `art/round10/wand-cut.mjs`) / `e1f4f55a`. In-between face frames (Nano Banana Pro edits of `c3ccf379`): 1b `8d14e8a4`, 2b `defb9764`, 3b `cc292f2c`, 4b `058576ce`, 5b `fcb39122`, 6b `1edf2c60` (dropped). Lattice windows: tall `58862060` / `6e462897` (too tall to span the screen), low transom off `6e462897`: `6d82f3da` (A, used) / `9f1eda45`.
 - Simpler lattice (Ed), Seedream edits of `6d82f3da`: `693ba277` (A, plain frames) / `788ff241` (B, a thin bar near each pane's edges, used).
+
+## Round 19: fitness outfit (18 Dec 2026)
+
+- Ed: a fourth outfit about his training (HYROX), still Chinese in style. Nano Banana 2.1 off the live hanfu (`be7bca21`) and pig (`7610bf33`): A kettlebell swing in a kung fu training kit `3ffeb0a1` (Ed's pick), B carrying-pole farmer's carry `3407ce72`, C wall-ball run `613db1dd`. Sheet: `art/round19/fitness/options-sheet.png`.
+- A: cutout `14e34f6c`, framed with `frame.mjs` into the water bearer's box: `public/images/ed-fitness.webp`. Wind map traced in `wind-maps.mjs` (only the sash ends move; `node art/round3/wind-maps.mjs fitness` rebuilds just this one).

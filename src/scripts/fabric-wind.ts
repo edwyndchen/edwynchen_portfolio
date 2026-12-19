@@ -47,6 +47,7 @@ export const OUTFIT_MAP: Record<string, string> = {
   hanfu: '/images/ed-porcelain-wind.png', // round 5 repaint: only its shawl ripples too
   pig: '/images/ed-pig-wind.png',
   water: '/images/ed-water-wind.png',
+  fitness: '/images/ed-fitness-wind.png', // round 19: only the sash ends move
 };
 
 /** How fast the water bearer's ripples travel, px per second (x, y): along the stream, out and down from the vase. */

@@ -243,6 +243,9 @@ test('costume change: each press puffs Ed into the next outfit, round to the han
   expect(await showing()).toBe('water');
   await expect(page.locator('[data-outfit-status]')).toContainText('Aquarius');
   await swap.click();
+  expect(await showing()).toBe('fitness');
+  await expect(page.locator('[data-outfit-status]')).toContainText('HYROX');
+  await swap.click();
   expect(await showing()).toBe('hanfu');
 });
 

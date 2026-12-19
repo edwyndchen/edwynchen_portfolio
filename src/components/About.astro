@@ -25,8 +25,10 @@ const wallR = size(WALL_R);
     <div class="about__stage">
       <div class="about__text">
         <h2 id="about-title">About me<span class="about__mark" aria-hidden="true" lang="zh-Hant">陳</span></h2>
-        <p>I design digital products and I care about getting them right, both how they work and how they feel to use.</p>
-        <p>Coffee-fuelled designer and gym junkie. I like leaving places better than I found them, physically and digitally. Born and raised in Melbourne.</p>
+        <!-- a stance first, tied to the trick beside it (Ed, 19 Dec 2026: more of a statement, and more fun) -->
+        <p class="about__lead">I make complicated products feel simple. Like any good magic trick, the hard work is the bit you don't see.</p>
+        <p>I start with the people using them, test early, and drop my favourite idea when the data says so.</p>
+        <p>Chinese Australian, born and raised in Melbourne, hence all the porcelain. Tap me if you need proof I'm quick at changes.</p>
         <!-- the full story lives on its own page (Ed, round 11) -->
         <p class="about__link"><a href="/about/">More about me<span aria-hidden="true"> →</span></a></p>
       </div>
@@ -39,6 +41,7 @@ const wallR = size(WALL_R);
               <img class="about__ed-still about__outfit" data-outfit="hanfu" data-label="Back in the blue-and-white hanfu." src={ED_SRC} alt="Brush painting of Edwyn flying in flowing blue-and-white robes, holding a stylus and tablet" width={ed.width} height={ed.height} loading="lazy" decoding="async" />
               <img class="about__outfit" data-outfit="pig" data-label="Festival jacket, a pig mask and a piglet: Edwyn's Chinese zodiac, the Pig." src="/images/ed-pig.webp" alt="Brush painting of Edwyn in a Tang-style festival jacket and wide trousers, a pig mask on his head, cradling a piglet" width={ed.width} height={ed.height} loading="lazy" decoding="async" hidden />
               <img class="about__outfit" data-outfit="water" data-label="A water bearer pouring a vase: Edwyn is an Aquarius." src="/images/ed-water.webp" alt="Brush painting of Edwyn in flowing layered robes, a porcelain vase on his shoulder pouring a ribbon of water around him" width={ed.width} height={ed.height} loading="lazy" decoding="async" hidden />
+              <img class="about__outfit" data-outfit="fitness" data-label="Kung fu training kit and a porcelain kettlebell: Edwyn trains for HYROX." src="/images/ed-fitness.webp" alt="Brush painting of Edwyn in a sleeveless kung fu top with frog buttons and wide trousers, swinging a kettlebell painted like a porcelain vase" width={ed.width} height={ed.height} loading="lazy" decoding="async" hidden />
             </div>
             <!-- the hint, without words: a few sparkles glint by him now and then (the magic wand cursor does the rest) -->
             <span class="about__glints" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -107,6 +110,7 @@ const wallR = size(WALL_R);
   .about__text { position: relative; z-index: 1; }
   .about__text > :last-child { margin-bottom: 0; }
   .about__link a { font-weight: var(--fw-semibold); }
+  .about__lead { font-size: var(--step-1); line-height: 1.35; color: var(--text-strong, inherit); text-wrap: pretty; }
   .about h2 { font-size: var(--step-3); margin-bottom: var(--space-m); }
   .about__mark {
     font-family: var(--font-cjk); font-weight: 400; font-size: 1.1em; line-height: 1;
